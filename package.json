@@ -1,0 +1,91 @@
+{
+  "name": "twofold-ui",
+  "version": "0.0.0",
+  "private": true,
+  "description": "React components that work for people and offer actions to visiting AI agents via WebMCP.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Joseph-Brendan/twofold-ui.git"
+  },
+  "homepage": "https://github.com/Joseph-Brendan/twofold-ui#readme",
+  "bugs": {
+    "url": "https://github.com/Joseph-Brendan/twofold-ui/issues"
+  },
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "packageManager": "pnpm@10.34.9",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./overlay": {
+      "types": "./dist/overlay.d.ts",
+      "default": "./dist/overlay.js"
+    },
+    "./theme.css": "./dist/theme.css",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "twofold-ui": "./dist/cli.js"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "build": "tsup",
+    "test": "vitest run --coverage",
+    "test:ui": "node -e \"console.log('test:ui: not added yet')\"",
+    "test:webmcp": "node -e \"console.log('test:webmcp: not added yet')\"",
+    "check:package": "node -e \"console.log('check:package: not added yet')\"",
+    "test:smoke": "node -e \"console.log('test:smoke: not added yet')\""
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "pnpm": {
+    "ignoredBuiltDependencies": [
+      "esbuild",
+      "fsevents"
+    ]
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@axe-core/playwright": "^4.14.1",
+    "@biomejs/biome": "^2.6.9",
+    "@changesets/cli": "^3.1.0",
+    "@playwright/test": "^1.65.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "axe-core": "^4.14.1",
+    "fast-check": "^4.11.0",
+    "jsdom": "^31.0.1",
+    "publint": "^0.3.25",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}
