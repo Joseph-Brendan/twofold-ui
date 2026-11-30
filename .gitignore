@@ -1,0 +1,25 @@
+# Planning files
+SPEC.md
+AGENTS.md
+BUILD-LOG.md
+research/
+COMPONENT-DESIGN.md
+reviews/
+
+# Dependencies and build outputs
+node_modules/
+dist/
+*.tsbuildinfo
+*.tgz
+
+# Test and coverage outputs
+coverage/
+playwright-report/
+test-results/
+
+# Environment and secrets
+.env
+.env.*
+
+# OS and editor files
+.DS_Store
