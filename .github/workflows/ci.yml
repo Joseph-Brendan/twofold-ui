@@ -25,6 +25,11 @@ jobs:
         os: ${{ inputs.full && fromJSON('["ubuntu-latest", "macos-latest", "windows-latest"]') || fromJSON('["ubuntu-latest"]') }}
         node: ${{ inputs.full && fromJSON('["22", "24"]') || fromJSON('["24"]') }}
     steps:
+      - name: Keep LF line endings
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.eol lf
+
       - name: Checkout
         uses: actions/checkout@v4
 
