@@ -7,6 +7,10 @@ settings:
 importers:
 
   .:
+    dependencies:
+      use-webmcp-tool:
+        specifier: ^0.4.0
+        version: 0.4.0(react@19.3.1)
     devDependencies:
       '@arethetypeswrong/cli':
         specifier: ^0.18.5
@@ -1544,6 +1548,11 @@ packages:
     resolution: {integrity: sha512-yLSH4py7oFH3oG/9K+XWrz1pSi3dfUrWEnInbxMfArOfc1+33BlGPQtLsOYwvdMy11AwUBetYuaRxSPqgkq+8g==}
     engines: {node: '>=4'}
 
+  use-webmcp-tool@0.4.0:
+    resolution: {integrity: sha512-AvYOX9ASctTPli7DJWhSXEvWmV3JI08aVdQjMCRZblsTbJhbBLnkwdJ91HRWQJBIQEro06Zy7YYXOmLTOg7Fmw==}
+    peerDependencies:
+      react: '>=18'
+
   validate-npm-package-name@5.0.1:
     resolution: {integrity: sha512-OljLrQ9SQdOUqTaQxqL5dEfZWrXExyyWsozYlAWFawPVNuD83igl7uJD2RTkNMbniIYgt8l81eCJGIdQF7avLQ==}
     engines: {node: ^14.17.0 || ^16.13.0 || >=18.0.0}
@@ -1639,6 +1648,9 @@ packages:
   webidl-conversions@8.0.1:
     resolution: {integrity: sha512-BMhLD/Sw+GbJC21C/UgyaZX41nPt8bUTg+jWyDeg7e7YN4xOM05YPSIXceACnXVtqyEw/LMClUQMtMZ+PGGpqQ==}
     engines: {node: '>=20'}
+
+  webmcp-types@0.1.11:
+    resolution: {integrity: sha512-eMbboj2UcDVEJ0bdLsKJNRnvcVrAzesVnK5A4R+b9zbPiM6kuGPXQNTWlMlWq1FWr0L2BWZ3iA6e8fr3TN7gVw==}
 
   whatwg-mimetype@5.0.0:
     resolution: {integrity: sha512-sXcNcHOC51uPGF0P/D4NVtrkjSU2fNsm9iog4ZvZJsL3rjoDAzXZhkm2MWt1y+PUdggKAYVoMAIYcs78wJ51Cw==}
@@ -2914,6 +2926,11 @@ snapshots:
 
   unicode-emoji-modifier-base@1.0.0: {}
 
+  use-webmcp-tool@0.4.0(react@19.3.1):
+    dependencies:
+      react: 19.3.1
+      webmcp-types: 0.1.11
+
   validate-npm-package-name@5.0.1: {}
 
   vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(yaml@2.9.1):
@@ -2958,6 +2975,8 @@ snapshots:
       xml-name-validator: 5.0.0
 
   webidl-conversions@8.0.1: {}
+
+  webmcp-types@0.1.11: {}
 
   whatwg-mimetype@5.0.0: {}
 

@@ -7,6 +7,11 @@ export default defineConfig({
     retry: 0,
     testTimeout: 5000,
     hookTimeout: 5000,
+    server: {
+      deps: {
+        inline: ["use-webmcp-tool"],
+      },
+    },
     coverage: {
       provider: "v8",
       enabled: true,
