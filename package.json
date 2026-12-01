@@ -47,10 +47,12 @@
     "lint": "biome check .",
     "build": "tsup",
     "test": "vitest run --coverage",
-    "test:ui": "node -e \"console.log('test:ui: not added yet')\"",
-    "test:webmcp": "node -e \"console.log('test:webmcp: not added yet')\"",
+    "test:ui": "playwright test --config playwright.ui.config.ts",
+    "test:webmcp": "playwright test --config playwright.webmcp.config.ts",
     "check:package": "node -e \"console.log('check:package: not added yet')\"",
-    "test:smoke": "node -e \"console.log('test:smoke: not added yet')\""
+    "test:smoke": "node -e \"console.log('test:smoke: not added yet')\"",
+    "example:dev": "pnpm --filter twofold-ui-salon-example dev",
+    "example:build": "pnpm --filter twofold-ui-salon-example build"
   },
   "peerDependencies": {
     "react": ">=18",

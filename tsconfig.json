@@ -13,7 +13,20 @@
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
     "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true
+    "forceConsistentCasingInFileNames": true,
+    "paths": {
+      "twofold-ui": ["./src/index.ts"],
+      "twofold-ui/theme.css": ["./src/theme.css"]
+    }
   },
-  "include": ["src", "test", "tsup.config.ts", "vitest.config.ts"]
+  "include": [
+    "src",
+    "test",
+    "tests",
+    "examples",
+    "playwright.ui.config.ts",
+    "playwright.webmcp.config.ts",
+    "tsup.config.ts",
+    "vitest.config.ts"
+  ]
 }

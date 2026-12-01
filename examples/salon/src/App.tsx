@@ -1,0 +1,76 @@
+import { BookingForm } from "twofold-ui";
+import { demoDate, getSlots, onBook, services } from "./salon";
+
+export function App() {
+  return (
+    <>
+      <header className="salon-header">
+        <div className="salon-shell salon-header-inner">
+          <p className="salon-brand">Ada's Braids</p>
+          <p className="salon-place">Abuja, Nigeria</p>
+        </div>
+      </header>
+
+      <main>
+        <section className="salon-hero">
+          <div className="salon-shell">
+            <p className="salon-kicker">Braids, care and calm</p>
+            <h1>Ada's Braids, Abuja</h1>
+            <p className="salon-lede">
+              A small salon for neat braids, kind hands and a quiet chair.
+            </p>
+            <p className="salon-note">
+              Demo booking date: 5 December 2026. All data stays in this browser
+              and resets when you reload.
+            </p>
+          </div>
+        </section>
+
+        <section className="salon-services">
+          <div className="salon-shell">
+            <h2>Services and prices</h2>
+            <ul className="salon-service-list">
+              {services.map((service) => (
+                <li className="salon-service" key={service.id}>
+                  <div>
+                    <h3>{service.label}</h3>
+                    <p>{service.description}</p>
+                    {service.available === false ? (
+                      <p className="salon-muted">
+                        {service.unavailableReason ?? "Unavailable right now"}
+                      </p>
+                    ) : null}
+                  </div>
+                  <p className="salon-price">{service.price}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="salon-booking">
+          <div className="salon-shell salon-booking-inner">
+            <p className="salon-kicker">Book a chair</p>
+            <p>
+              Choose a service and a free time. The form checks availability
+              before it saves anything.
+            </p>
+            <BookingForm
+              services={services}
+              getSlots={getSlots}
+              onBook={onBook}
+              defaultService="box-braids"
+              defaultDate={demoDate}
+            />
+          </div>
+        </section>
+      </main>
+
+      <footer className="salon-footer">
+        <div className="salon-shell">
+          <p>Ada's Braids, Abuja. Open Monday to Saturday, 9:00 to 18:00.</p>
+        </div>
+      </footer>
+    </>
+  );
+}

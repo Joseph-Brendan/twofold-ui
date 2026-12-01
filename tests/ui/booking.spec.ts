@@ -1,0 +1,115 @@
+import { AxeBuilder } from "@axe-core/playwright";
+import { expect, type Locator, type Page, test } from "@playwright/test";
+
+async function tabTo(page: Page, target: Locator, maxTabs = 12): Promise<void> {
+  for (let index = 0; index < maxTabs; index += 1) {
+    await page.keyboard.press("Tab");
+    const focused = await target.evaluate(
+      (element) => element === document.activeElement,
+    );
+    if (focused) {
+      return;
+    }
+  }
+
+  throw new Error("The target could not be reached with Tab.");
+}
+
+test("S6.1 a person books an appointment with the keyboard", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Ada's Braids, Abuja" }),
+  ).toBeVisible();
+  await expect(page.getByRole("radio", { name: "09:00" })).toBeVisible();
+
+  const service = page.getByRole("combobox", { name: "Service" });
+  const checkTimes = page.getByRole("button", { name: "Check free times" });
+  const firstTime = page.getByRole("radio", { name: "09:00" });
+
+  await expect(checkTimes).toBeEnabled();
+
+  await tabTo(page, service);
+  await expect(service).toBeFocused();
+
+  await tabTo(page, checkTimes);
+  await expect(checkTimes).toBeFocused();
+
+  await tabTo(page, firstTime);
+  await expect(firstTime).toBeFocused();
+
+  await page.keyboard.press("Space");
+  await expect(firstTime).toBeChecked();
+
+  const name = page.getByRole("textbox", { name: "Your name" });
+  await tabTo(page, name);
+  await expect(name).toBeFocused();
+  await page.keyboard.type("Ada Obi");
+
+  const email = page.getByRole("textbox", { name: "Email address" });
+  await tabTo(page, email);
+  await expect(email).toBeFocused();
+  await page.keyboard.type("ada@example.com");
+
+  const submit = page.getByRole("button", { name: "Book appointment" });
+  await tabTo(page, submit);
+  await expect(submit).toBeFocused();
+
+  await page.keyboard.press("Enter");
+
+  const status = page.getByRole("status");
+  await expect(status).toContainText(
+    "Appointment booked: Box braids on 2026-12-05 at 09:00. Reference: AB-1001.",
+  );
+  await expect(status).toBeFocused();
+});
+
+test("S6.1 a taken time is never offered and a fully booked day shows no times", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  await expect(page.getByRole("radio", { name: "09:00" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "11:00" })).toHaveCount(0);
+
+  await page.getByLabel("Date").fill("2026-12-06");
+
+  await expect(page.getByRole("status")).toContainText(
+    "No free times on 2026-12-06. Try another date.",
+  );
+  await expect(page.getByRole("radio")).toHaveCount(0);
+});
+
+test("S7 the example page has no serious or critical axe problems and loads no outside resources", async ({
+  page,
+}) => {
+  const outsideRequests: string[] = [];
+
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.hostname !== "localhost" && url.hostname !== "127.0.0.1") {
+      outsideRequests.push(request.url());
+    }
+  });
+
+  await page.goto("/");
+  await expect(page.getByRole("radio", { name: "09:00" })).toBeVisible();
+
+  const results = await new AxeBuilder({ page }).analyze();
+  const blocking = results.violations.filter(
+    (violation) =>
+      violation.impact === "serious" || violation.impact === "critical",
+  );
+
+  expect(
+    blocking.map((violation) => ({
+      id: violation.id,
+      impact: violation.impact,
+      help: violation.help,
+      targets: violation.nodes.map((node) => node.target),
+    })),
+  ).toEqual([]);
+  expect(outsideRequests).toEqual([]);
+});
