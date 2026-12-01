@@ -149,6 +149,20 @@ h3 {
   max-width: 34rem;
 }
 
+.salon-deposit {
+  margin-block-start: var(--tf-space-6);
+  padding-block-start: var(--tf-space-4);
+  border-block-start: 1px solid var(--tf-border);
+}
+
+.salon-deposit > p {
+  max-width: 34rem;
+}
+
+.salon-deposit > .tf-checkout {
+  margin-block-start: var(--tf-space-3);
+}
+
 .salon-footer {
   color: var(--tf-fg-muted);
   font-size: var(--tf-font-size-sm);

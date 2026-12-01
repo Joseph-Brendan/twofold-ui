@@ -45,6 +45,7 @@ export interface AgentActionInput {
   readonly invalidSetupReason?: string;
   readonly handlerName?: string;
   readonly busyRef?: BusyLock;
+  readonly busyError?: () => ActionError;
   readonly onResult?: (result: ActionResult) => void;
   readonly handler: (
     values: Readonly<Record<string, string | boolean>>,
@@ -187,7 +188,7 @@ export function useAgentAction(input: AgentActionInput): UseAgentActionState {
       const lock = current.busyRef ?? internalBusyRef;
 
       if (lock.current) {
-        const busyErr = buildErrorResult("busy");
+        const busyErr = current.busyError?.() ?? buildErrorResult("busy");
         current.onResult?.(busyErr);
         return busyErr;
       }

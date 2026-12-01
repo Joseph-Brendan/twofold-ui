@@ -1,4 +1,8 @@
 export { BookingForm, type BookingFormProps } from "./components/BookingForm";
+export {
+  CheckoutButton,
+  type CheckoutButtonProps,
+} from "./components/CheckoutButton";
 export type { ErrorCode, HandlerFailure } from "./core/errors";
 export type {
   ActionError,

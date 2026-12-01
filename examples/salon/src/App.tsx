@@ -1,5 +1,12 @@
-import { BookingForm } from "twofold-ui";
-import { demoDate, getSlots, onBook, services } from "./salon";
+import { BookingForm, CheckoutButton } from "twofold-ui";
+import {
+  demoDate,
+  depositAmount,
+  getSlots,
+  onBook,
+  onPayDeposit,
+  services,
+} from "./salon";
 
 export function App() {
   return (
@@ -62,6 +69,21 @@ export function App() {
               defaultService="box-braids"
               defaultDate={demoDate}
             />
+
+            <div className="salon-deposit">
+              <h3>Pay a deposit</h3>
+              <p>
+                A ₦5,000 deposit holds your chair. This demo never takes a real
+                payment.
+              </p>
+              <CheckoutButton
+                amount={depositAmount}
+                currency="NGN"
+                itemLabel="Deposit for your appointment"
+                buttonLabel="Pay deposit"
+                onPay={onPayDeposit}
+              />
+            </div>
           </div>
         </section>
       </main>

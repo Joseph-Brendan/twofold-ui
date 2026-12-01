@@ -59,7 +59,7 @@ test("S6.1 a person books an appointment with the keyboard", async ({
 
   await page.keyboard.press("Enter");
 
-  const status = page.getByRole("status");
+  const status = page.locator(".tf-booking-form").getByRole("status");
   await expect(status).toContainText(
     "Appointment booked: Box braids on 2026-12-05 at 09:00. Reference: AB-1001.",
   );
@@ -76,10 +76,34 @@ test("S6.1 a taken time is never offered and a fully booked day shows no times",
 
   await page.getByLabel("Date").fill("2026-12-06");
 
-  await expect(page.getByRole("status")).toContainText(
-    "No free times on 2026-12-06. Try another date.",
-  );
+  await expect(
+    page.locator(".tf-booking-form").getByRole("status"),
+  ).toContainText("No free times on 2026-12-06. Try another date.");
   await expect(page.getByRole("radio")).toHaveCount(0);
+});
+
+test("S6.2 a person pays the deposit in the example site", async ({ page }) => {
+  await page.goto("/");
+
+  const checkout = page.locator(".tf-checkout");
+
+  await expect(
+    checkout.getByText("Deposit for your appointment - ₦5,000.00"),
+  ).toBeVisible();
+
+  const payButton = checkout.getByRole("button", { name: "Pay deposit" });
+  await expect(payButton).toBeEnabled();
+  await payButton.click();
+
+  await expect(
+    checkout.getByRole("button", { name: "Paying ₦5,000.00..." }),
+  ).toBeDisabled();
+
+  const status = checkout.getByRole("status");
+  await expect(status).toContainText(
+    "Payment of ₦5,000.00 complete. Reference: DEP-1001.",
+  );
+  await expect(status).toBeFocused();
 });
 
 test("S7 the example page has no serious or critical axe problems and loads no outside resources", async ({

@@ -1,4 +1,8 @@
-import type { BookingFormProps, HandlerFailure } from "twofold-ui";
+import type {
+  BookingFormProps,
+  CheckoutButtonProps,
+  HandlerFailure,
+} from "twofold-ui";
 
 type BookingService = BookingFormProps["services"][number];
 
@@ -8,6 +12,7 @@ export interface SalonService extends BookingService {
 }
 
 export const demoDate = "2026-12-05";
+export const depositAmount = 500000;
 
 export const services: readonly SalonService[] = [
   {
@@ -53,6 +58,7 @@ interface SalonBooking {
 }
 
 const bookings: SalonBooking[] = [];
+const payments: { readonly reference: string }[] = [];
 const takenSlots = new Set<string>(["2026-12-05|box-braids|11:00"]);
 
 for (const time of BASE_TIMES) {
@@ -115,6 +121,15 @@ export const onBook: BookingFormProps["onBook"] = async (booking) => {
     email: booking.email,
     reference,
   });
+
+  return { reference };
+};
+
+export const onPayDeposit: CheckoutButtonProps["onPay"] = async () => {
+  await delay(300);
+
+  const reference = `DEP-${String(1001 + payments.length)}`;
+  payments.push({ reference });
 
   return { reference };
 };

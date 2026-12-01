@@ -91,7 +91,7 @@ async function callTool(
   );
 }
 
-test("S6.1 WebMCP lists both BookingForm actions and runs them as an agent", async ({
+test("S6.1 and S6.2 WebMCP lists all example actions and runs them as an agent", async ({
   page,
 }) => {
   await page.goto("/");
@@ -112,11 +112,12 @@ test("S6.1 WebMCP lists both BookingForm actions and runs them as an agent", asy
       },
       { timeout: 10000 },
     )
-    .toEqual(["book_appointment", "check_availability"]);
+    .toEqual(["book_appointment", "check_availability", "pay"]);
 
   const tools = await readTools(page);
   const checkTool = tools.find((tool) => tool.name === "check_availability");
   const bookTool = tools.find((tool) => tool.name === "book_appointment");
+  const payTool = tools.find((tool) => tool.name === "pay");
 
   expect(checkTool).toMatchObject({
     name: "check_availability",
@@ -125,6 +126,17 @@ test("S6.1 WebMCP lists both BookingForm actions and runs them as an agent", asy
   expect(bookTool).toMatchObject({
     name: "book_appointment",
     readOnlyHint: false,
+  });
+  expect(payTool).toMatchObject({
+    name: "pay",
+    description:
+      "Pays ₦5,000.00 (NGN) for Deposit for your appointment. Moves real money.",
+    readOnlyHint: false,
+    consequentialHint: true,
+  });
+  expect(payTool?.inputSchema).toMatchObject({
+    type: "object",
+    properties: {},
   });
   expect(checkTool?.inputSchema).toMatchObject({
     type: "object",
@@ -194,5 +206,28 @@ test("S6.1 WebMCP lists both BookingForm actions and runs them as an agent", asy
     code: "slot_taken",
     what: "11:00 on 2026-12-05 is no longer free.",
     fix: "Next free times: 2026-12-05 at 13:00, 2026-12-05 at 14:00, 2026-12-05 at 15:00.",
+  });
+
+  const payment = await callTool(page, "pay", {});
+
+  expect(payment.isError).toBe(false);
+  expect(payment.result).toMatchObject({
+    ok: true,
+    summary: "Paid ₦5,000.00. Reference: DEP-1001.",
+    data: {
+      reference: "DEP-1001",
+      formattedAmount: "₦5,000.00",
+      amount: 500000,
+      currency: "NGN",
+    },
+  });
+
+  const repeatedPayment = await callTool(page, "pay", {});
+
+  expect(repeatedPayment.isError).toBe(true);
+  expect(repeatedPayment.result).toMatchObject({
+    ok: false,
+    code: "already_done",
+    what: "Payment of ₦5,000.00 already succeeded (Reference: DEP-1001).",
   });
 });
