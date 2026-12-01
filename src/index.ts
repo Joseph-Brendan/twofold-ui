@@ -3,6 +3,10 @@ export {
   CheckoutButton,
   type CheckoutButtonProps,
 } from "./components/CheckoutButton";
+export {
+  OptionPicker,
+  type OptionPickerProps,
+} from "./components/OptionPicker";
 export type { ErrorCode, HandlerFailure } from "./core/errors";
 export type {
   ActionError,

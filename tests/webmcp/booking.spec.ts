@@ -91,7 +91,7 @@ async function callTool(
   );
 }
 
-test("S6.1 and S6.2 WebMCP lists all example actions and runs them as an agent", async ({
+test("S6.1, S6.2 and S6.3 WebMCP lists all example actions and runs them as an agent", async ({
   page,
 }) => {
   await page.goto("/");
@@ -112,11 +112,17 @@ test("S6.1 and S6.2 WebMCP lists all example actions and runs them as an agent",
       },
       { timeout: 10000 },
     )
-    .toEqual(["book_appointment", "check_availability", "pay"]);
+    .toEqual([
+      "book_appointment",
+      "check_availability",
+      "choose_option",
+      "pay",
+    ]);
 
   const tools = await readTools(page);
   const checkTool = tools.find((tool) => tool.name === "check_availability");
   const bookTool = tools.find((tool) => tool.name === "book_appointment");
+  const chooseTool = tools.find((tool) => tool.name === "choose_option");
   const payTool = tools.find((tool) => tool.name === "pay");
 
   expect(checkTool).toMatchObject({
@@ -127,6 +133,24 @@ test("S6.1 and S6.2 WebMCP lists all example actions and runs them as an agent",
     name: "book_appointment",
     readOnlyHint: false,
   });
+  expect(chooseTool).toMatchObject({
+    name: "choose_option",
+    description:
+      "Chooses an option for Braids length. Updates the selected choice on the page.",
+    readOnlyHint: false,
+  });
+  expect(chooseTool?.inputSchema).toMatchObject({
+    type: "object",
+    properties: {
+      value: {
+        type: "string",
+        description: "Option value to select for Braids length.",
+        enum: ["shoulder", "mid-back"],
+      },
+    },
+    required: ["value"],
+  });
+  expect(JSON.stringify(chooseTool?.inputSchema)).not.toContain("waist");
   expect(payTool).toMatchObject({
     name: "pay",
     description:
@@ -206,6 +230,33 @@ test("S6.1 and S6.2 WebMCP lists all example actions and runs them as an agent",
     code: "slot_taken",
     what: "11:00 on 2026-12-05 is no longer free.",
     fix: "Next free times: 2026-12-05 at 13:00, 2026-12-05 at 14:00, 2026-12-05 at 15:00.",
+  });
+
+  const choice = await callTool(page, "choose_option", {
+    value: "shoulder",
+  });
+
+  expect(choice.isError).toBe(false);
+  expect(choice.result).toMatchObject({
+    ok: true,
+    summary: "Selected Shoulder length for Braids length.",
+    data: {
+      value: "shoulder",
+      label: "Shoulder length",
+    },
+  });
+
+  const unavailableChoice = await callTool(page, "choose_option", {
+    value: "waist",
+  });
+
+  expect(unavailableChoice.isError).toBe(true);
+  expect(unavailableChoice.result).toMatchObject({
+    ok: false,
+    code: "unavailable",
+    what: "Waist length is not available right now.",
+    why: "Fully booked this week",
+    fix: "Available choices are: shoulder (Shoulder length), mid-back (Mid-back).",
   });
 
   const payment = await callTool(page, "pay", {});

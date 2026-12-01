@@ -2,6 +2,7 @@ import type {
   BookingFormProps,
   CheckoutButtonProps,
   HandlerFailure,
+  OptionPickerProps,
 } from "twofold-ui";
 
 type BookingService = BookingFormProps["services"][number];
@@ -13,6 +14,26 @@ export interface SalonService extends BookingService {
 
 export const demoDate = "2026-12-05";
 export const depositAmount = 500000;
+
+export const lengthOptions: OptionPickerProps["options"] = [
+  {
+    value: "shoulder",
+    label: "Shoulder length",
+    description: "Sits above the shoulder.",
+  },
+  {
+    value: "mid-back",
+    label: "Mid-back",
+    description: "Falls to the middle of your back.",
+  },
+  {
+    value: "waist",
+    label: "Waist length",
+    description: "Falls at the waist.",
+    available: false,
+    unavailableReason: "Fully booked this week",
+  },
+];
 
 export const services: readonly SalonService[] = [
   {

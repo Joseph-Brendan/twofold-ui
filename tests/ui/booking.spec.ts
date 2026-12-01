@@ -79,7 +79,41 @@ test("S6.1 a taken time is never offered and a fully booked day shows no times",
   await expect(
     page.locator(".tf-booking-form").getByRole("status"),
   ).toContainText("No free times on 2026-12-06. Try another date.");
-  await expect(page.getByRole("radio")).toHaveCount(0);
+  await expect(page.locator(".tf-booking-form").getByRole("radio")).toHaveCount(
+    0,
+  );
+});
+
+test("S6.3 a person chooses a hair length with the keyboard", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  const picker = page.locator(".tf-option-picker");
+  const midBack = picker.getByRole("radio", { name: "Mid-back" });
+
+  await expect(midBack).toBeChecked();
+  await expect(
+    picker.getByRole("radio", { name: "Waist length" }),
+  ).toBeDisabled();
+  await expect(
+    picker.getByText("Unavailable: Fully booked this week"),
+  ).toBeVisible();
+
+  await page.keyboard.press("Tab");
+  await expect(midBack).toBeFocused();
+
+  await page.keyboard.press("ArrowDown");
+
+  const shoulder = picker.getByRole("radio", {
+    name: "Shoulder length",
+  });
+
+  await expect(shoulder).toBeFocused();
+  await expect(shoulder).toBeChecked();
+  await expect(picker.getByRole("status")).toContainText(
+    "Selected Shoulder length for Braids length.",
+  );
 });
 
 test("S6.2 a person pays the deposit in the example site", async ({ page }) => {

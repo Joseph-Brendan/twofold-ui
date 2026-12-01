@@ -1,8 +1,9 @@
-import { BookingForm, CheckoutButton } from "twofold-ui";
+import { BookingForm, CheckoutButton, OptionPicker } from "twofold-ui";
 import {
   demoDate,
   depositAmount,
   getSlots,
+  lengthOptions,
   onBook,
   onPayDeposit,
   services,
@@ -62,6 +63,16 @@ export function App() {
               Choose a service and a free time. The form checks availability
               before it saves anything.
             </p>
+
+            <div className="salon-length">
+              <OptionPicker
+                label="Braids length"
+                helpText="Longer lengths add extra sitting time."
+                defaultValue="mid-back"
+                options={lengthOptions}
+              />
+            </div>
+
             <BookingForm
               services={services}
               getSlots={getSlots}

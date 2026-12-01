@@ -149,6 +149,10 @@ h3 {
   max-width: 34rem;
 }
 
+.salon-length {
+  margin-block-end: var(--tf-space-4);
+}
+
 .salon-deposit {
   margin-block-start: var(--tf-space-6);
   padding-block-start: var(--tf-space-4);
