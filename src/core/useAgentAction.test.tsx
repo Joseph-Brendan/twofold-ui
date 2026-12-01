@@ -296,6 +296,7 @@ describe("S2, S4 and S5 useAgentAction hook", () => {
       | "failure"
       | "action_error"
       | "action_error_problems"
+      | "action_error_slot_taken"
       | "summary_only" = "throw";
 
     const { result } = renderHook(() =>
@@ -332,6 +333,14 @@ describe("S2, S4 and S5 useAgentAction hook", () => {
                   fix: "Pick 14:00.",
                 },
               ],
+            });
+          }
+          if (mode === "action_error_slot_taken") {
+            return buildErrorResult("slot_taken", {
+              what: "14:00 is no longer free.",
+              why: "Another person booked it.",
+              fix: "Next free times: 2026-12-05 at 15:30.",
+              next: "Call book_appointment again.",
             });
           }
           return { summary: "Saved without extra data." };
@@ -387,6 +396,20 @@ describe("S2, S4 and S5 useAgentAction hook", () => {
       ok: false,
       code: "invalid_input",
       problems: [{ field: "time" }],
+    });
+
+    mode = "action_error_slot_taken";
+    const slotTakenParsed = parseToolEnvelope(
+      await modelContext.executeTool(tool, {}),
+    );
+    expect(slotTakenParsed.isError).toBe(true);
+    expect(slotTakenParsed.result).toMatchObject({
+      ok: false,
+      code: "slot_taken",
+      what: "14:00 is no longer free.",
+      why: "Another person booked it.",
+      fix: "Next free times: 2026-12-05 at 15:30.",
+      next: "Call book_appointment again.",
     });
 
     mode = "summary_only";

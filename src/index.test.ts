@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { VERSION } from "./index.js";
+import { BookingForm, VERSION } from "./index.js";
 
 describe("S1 package skeleton", () => {
   it("S1.0 exports VERSION", () => {
     expect(VERSION).toBe("0.0.0");
+  });
+
+  it("S10 exports BookingForm from the package root", () => {
+    expect(BookingForm).toBeDefined();
   });
 });

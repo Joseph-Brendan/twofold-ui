@@ -5,7 +5,7 @@ import {
   isValidActionName,
   type RegistryActionStatus,
 } from "./describe";
-import { type HandlerFailure, isHandlerFailure } from "./errors";
+import type { HandlerFailure } from "./errors";
 import { type FieldDefinition, fieldsToJsonSchema } from "./fields";
 import { removeRegistryAction, upsertRegistryAction } from "./registry";
 import {
@@ -84,31 +84,34 @@ function logDiagnosticOnce(
 }
 
 function normalizeHandlerOutcome(outcome: AgentHandlerOutput): ActionResult {
-  if (isHandlerFailure(outcome)) {
-    return fromHandlerFailure(outcome);
-  }
   if ("ok" in outcome) {
     if (outcome.ok) {
       return buildSuccessResult(outcome.summary, outcome.data);
     }
-    return buildErrorResult(
-      outcome.code,
-      outcome.problems !== undefined
-        ? {
-            what: outcome.what,
-            why: outcome.why,
-            fix: outcome.fix,
-            next: outcome.next,
-            problems: outcome.problems,
-          }
-        : {
-            what: outcome.what,
-            why: outcome.why,
-            fix: outcome.fix,
-            next: outcome.next,
-          },
-    );
+
+    if ("what" in outcome) {
+      return buildErrorResult(
+        outcome.code,
+        outcome.problems !== undefined
+          ? {
+              what: outcome.what,
+              why: outcome.why,
+              fix: outcome.fix,
+              next: outcome.next,
+              problems: outcome.problems,
+            }
+          : {
+              what: outcome.what,
+              why: outcome.why,
+              fix: outcome.fix,
+              next: outcome.next,
+            },
+      );
+    }
+
+    return fromHandlerFailure(outcome);
   }
+
   return buildSuccessResult(outcome.summary, outcome.data ?? {});
 }
 
