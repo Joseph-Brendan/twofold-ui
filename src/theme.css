@@ -1,3 +1,612 @@
 :root {
-  --tf-font: system-ui, sans-serif;
+  --tf-font:
+    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --tf-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --tf-font-size-sm: 0.875rem;
+  --tf-font-size-md: 1rem;
+  --tf-font-size-lg: 1.125rem;
+  --tf-line-height: 1.5;
+  --tf-bg: #ffffff;
+  --tf-bg-subtle: #f5f5f5;
+  --tf-bg-disabled: #eeeeee;
+  --tf-bg-backdrop: rgba(17, 17, 17, 0.55);
+  --tf-fg: #111111;
+  --tf-fg-muted: #525252;
+  --tf-border: #737373;
+  --tf-border-strong: #111111;
+  --tf-button-bg: #111111;
+  --tf-button-fg: #ffffff;
+  --tf-button-bg-hover: #2b2b2b;
+  --tf-button-secondary-bg: #ffffff;
+  --tf-button-secondary-fg: #111111;
+  --tf-button-secondary-bg-hover: #f5f5f5;
+  --tf-button-danger-bg: #f5f5f5;
+  --tf-button-danger-fg: #111111;
+  --tf-button-danger-border: 2px solid #111111;
+  --tf-space-1: 0.25rem;
+  --tf-space-2: 0.5rem;
+  --tf-space-3: 0.75rem;
+  --tf-space-4: 1rem;
+  --tf-space-6: 1.5rem;
+  --tf-radius-sm: 0.25rem;
+  --tf-radius-md: 0.375rem;
+  --tf-radius-lg: 0.5rem;
+  --tf-focus-color: #111111;
+  --tf-focus-width: 2px;
+  --tf-focus-offset: 2px;
+}
+
+:where(
+  .tf-root,
+  .tf-booking-form,
+  .tf-checkout,
+  .tf-option-picker,
+  .tf-search,
+  .tf-signup-form,
+  .tf-confirm-action,
+  .tf-field,
+  .tf-status,
+  .tf-button,
+  .tf-dialog,
+  .tf-overlay
+) {
+  box-sizing: border-box;
+  color: var(--tf-fg);
+  font-family: var(--tf-font);
+  font-size: var(--tf-font-size-md);
+  line-height: var(--tf-line-height);
+}
+
+:where(
+    .tf-root,
+    .tf-booking-form,
+    .tf-checkout,
+    .tf-option-picker,
+    .tf-search,
+    .tf-signup-form,
+    .tf-confirm-action,
+    .tf-field,
+    .tf-status,
+    .tf-button,
+    .tf-dialog,
+    .tf-overlay
+  )
+  :where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+
+.tf-root {
+  display: block;
+}
+
+.tf-heading,
+.tf-dialog-title {
+  margin: 0 0 var(--tf-space-3);
+  color: var(--tf-fg);
+  font-family: var(--tf-font);
+  font-size: var(--tf-font-size-lg);
+  font-weight: 700;
+  line-height: var(--tf-line-height);
+}
+
+.tf-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tf-space-1);
+  margin-block-end: var(--tf-space-3);
+}
+
+.tf-label {
+  color: var(--tf-fg);
+  font-weight: 600;
+}
+
+.tf-optional {
+  color: var(--tf-fg-muted);
+  font-weight: 400;
+}
+
+.tf-help {
+  margin: 0;
+  color: var(--tf-fg-muted);
+  font-size: var(--tf-font-size-sm);
+}
+
+.tf-field-error {
+  margin: 0;
+  color: var(--tf-fg);
+  font-size: var(--tf-font-size-sm);
+  font-weight: 600;
+}
+
+.tf-input,
+.tf-select,
+.tf-textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--tf-space-2) var(--tf-space-3);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-bg);
+  color: var(--tf-fg);
+  font-family: var(--tf-font);
+  font-size: var(--tf-font-size-md);
+  line-height: var(--tf-line-height);
+}
+
+.tf-textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.tf-input::placeholder,
+.tf-textarea::placeholder {
+  color: var(--tf-fg-muted);
+  opacity: 1;
+}
+
+.tf-input:disabled,
+.tf-select:disabled,
+.tf-textarea:disabled {
+  border-color: var(--tf-border);
+  background: var(--tf-bg-disabled);
+  color: var(--tf-fg-muted);
+  cursor: not-allowed;
+}
+
+.tf-input[aria-invalid="true"],
+.tf-select[aria-invalid="true"],
+.tf-textarea[aria-invalid="true"] {
+  border-color: var(--tf-border-strong);
+  box-shadow: inset 0 0 0 1px var(--tf-border-strong);
+}
+
+.tf-checkbox-row,
+.tf-radio-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--tf-space-2);
+  padding: var(--tf-space-2);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-bg);
+  color: var(--tf-fg);
+}
+
+.tf-checkbox-row:hover,
+.tf-radio-row:hover {
+  background: var(--tf-bg-subtle);
+}
+
+.tf-checkbox,
+.tf-radio {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--tf-button-bg);
+}
+
+.tf-fieldset,
+.tf-option-picker,
+.tf-booking-availability,
+.tf-booking-customer {
+  margin: 0 0 var(--tf-space-4);
+  padding: var(--tf-space-4);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius-md);
+  background: var(--tf-bg);
+}
+
+.tf-legend {
+  padding-inline: var(--tf-space-2);
+  color: var(--tf-fg);
+  font-weight: 600;
+}
+
+.tf-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tf-space-2);
+  min-height: 2.75rem;
+  padding: var(--tf-space-2) var(--tf-space-3);
+  border: 1px solid var(--tf-border-strong);
+  border-radius: var(--tf-radius-md);
+  font-family: var(--tf-font);
+  font-size: var(--tf-font-size-md);
+  font-weight: 600;
+  line-height: var(--tf-line-height);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tf-button-primary {
+  border-color: var(--tf-button-bg);
+  background: var(--tf-button-bg);
+  color: var(--tf-button-fg);
+}
+
+.tf-button-primary:hover:not(:disabled) {
+  border-color: var(--tf-button-bg-hover);
+  background: var(--tf-button-bg-hover);
+}
+
+.tf-button-secondary {
+  border: 1px solid var(--tf-border);
+  background: var(--tf-button-secondary-bg);
+  color: var(--tf-button-secondary-fg);
+}
+
+.tf-button-secondary:hover:not(:disabled) {
+  background: var(--tf-button-secondary-bg-hover);
+}
+
+.tf-button-danger {
+  border: var(--tf-button-danger-border);
+  background: var(--tf-button-danger-bg);
+  color: var(--tf-button-danger-fg);
+}
+
+.tf-button-danger:hover:not(:disabled) {
+  background: var(--tf-bg-disabled);
+}
+
+.tf-button:disabled {
+  border-color: var(--tf-border);
+  background: var(--tf-bg-disabled);
+  color: var(--tf-fg-muted);
+  cursor: not-allowed;
+}
+
+.tf-status {
+  margin-block: var(--tf-space-3);
+  padding: var(--tf-space-3) var(--tf-space-4);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-bg-subtle);
+  color: var(--tf-fg);
+}
+
+.tf-status:empty {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.tf-status.tf-success {
+  border-color: var(--tf-border-strong);
+}
+
+.tf-status.tf-error {
+  border: 2px solid var(--tf-border-strong);
+  background: var(--tf-bg-subtle);
+}
+
+.tf-error {
+  color: var(--tf-fg);
+}
+
+.tf-error-list {
+  margin: var(--tf-space-1) 0 0;
+  padding-inline-start: var(--tf-space-4);
+  color: var(--tf-fg);
+}
+
+.tf-unavailable-note {
+  padding: var(--tf-space-2) var(--tf-space-3);
+  border: 1px dashed var(--tf-border);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-bg-subtle);
+  color: var(--tf-fg);
+}
+
+.tf-booking-form,
+.tf-signup-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tf-space-4);
+  padding: var(--tf-space-4);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius-lg);
+  background: var(--tf-bg);
+}
+
+.tf-booking-slots {
+  margin-block: var(--tf-space-3);
+}
+
+.tf-checkout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tf-space-2);
+  padding: var(--tf-space-4);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius-md);
+  background: var(--tf-bg);
+}
+
+.tf-checkout-amount {
+  color: var(--tf-fg);
+  font-size: var(--tf-font-size-lg);
+  font-weight: 600;
+}
+
+.tf-option-picker {
+  padding: var(--tf-space-4);
+}
+
+.tf-option-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tf-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tf-option-item {
+  padding: var(--tf-space-2) var(--tf-space-3);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-bg);
+}
+
+.tf-option-item-unavailable {
+  border-style: dashed;
+  background: var(--tf-bg-disabled);
+  color: var(--tf-fg-muted);
+}
+
+.tf-option-description {
+  display: block;
+  color: var(--tf-fg-muted);
+  font-size: var(--tf-font-size-sm);
+}
+
+.tf-option-reason {
+  display: block;
+  color: var(--tf-fg-muted);
+  font-size: var(--tf-font-size-sm);
+  font-weight: 600;
+}
+
+.tf-search {
+  display: block;
+  margin-block: var(--tf-space-4);
+}
+
+.tf-search-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tf-space-3);
+  padding: var(--tf-space-4);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius-md);
+  background: var(--tf-bg);
+}
+
+.tf-search-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--tf-space-3);
+}
+
+.tf-search-controls .tf-field {
+  flex: 1 1 14rem;
+  margin: 0;
+}
+
+.tf-search-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tf-space-3);
+}
+
+.tf-search-results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tf-space-2);
+  margin: var(--tf-space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tf-search-result-item {
+  padding: var(--tf-space-3);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-bg);
+}
+
+.tf-search-result-title {
+  margin: 0;
+  color: var(--tf-fg);
+  font-size: var(--tf-font-size-md);
+  font-weight: 600;
+}
+
+.tf-search-result-link {
+  color: var(--tf-fg);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.tf-search-result-link:hover {
+  background: var(--tf-bg-subtle);
+}
+
+.tf-search-result-url {
+  display: block;
+  color: var(--tf-fg-muted);
+  font-family: var(--tf-font-mono);
+  font-size: var(--tf-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.tf-search-result-summary {
+  margin: var(--tf-space-1) 0 0;
+  color: var(--tf-fg);
+}
+
+.tf-signup-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tf-space-3);
+}
+
+.tf-confirm-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tf-space-2);
+}
+
+.tf-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--tf-space-4);
+  background: var(--tf-bg-backdrop);
+}
+
+.tf-dialog {
+  width: min(100%, 32rem);
+  max-height: calc(100vh - var(--tf-space-6));
+  overflow: auto;
+  padding: var(--tf-space-6);
+  border: 2px solid var(--tf-border-strong);
+  border-radius: var(--tf-radius-lg);
+  background: var(--tf-bg);
+  color: var(--tf-fg);
+}
+
+.tf-dialog-body {
+  margin: 0 0 var(--tf-space-4);
+  color: var(--tf-fg);
+}
+
+.tf-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--tf-space-2);
+}
+
+.tf-overlay {
+  color: var(--tf-fg);
+  font-family: var(--tf-font);
+  font-size: var(--tf-font-size-md);
+  line-height: var(--tf-line-height);
+}
+
+.tf-overlay-toggle {
+  padding: var(--tf-space-2) var(--tf-space-3);
+  border: 1px solid var(--tf-button-bg);
+  border-radius: var(--tf-radius-md);
+  background: var(--tf-button-bg);
+  color: var(--tf-button-fg);
+  font-family: var(--tf-font);
+  font-size: var(--tf-font-size-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tf-overlay-toggle:hover {
+  background: var(--tf-button-bg-hover);
+}
+
+.tf-overlay-panel {
+  position: fixed;
+  top: var(--tf-space-4);
+  right: var(--tf-space-4);
+  z-index: 1100;
+  width: min(24rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  padding: var(--tf-space-4);
+  border: 2px solid var(--tf-border-strong);
+  border-radius: var(--tf-radius-lg);
+  background: var(--tf-bg);
+  color: var(--tf-fg);
+  box-shadow: 0 8px 24px var(--tf-bg-backdrop);
+}
+
+.tf-overlay-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tf-space-2);
+  margin-block-end: var(--tf-space-3);
+}
+
+.tf-overlay-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tf-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tf-overlay-item {
+  padding: var(--tf-space-3);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-bg);
+}
+
+.tf-overlay-badge {
+  display: inline-block;
+  padding: 0 var(--tf-space-2);
+  border: 1px solid var(--tf-border-strong);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-bg-subtle);
+  color: var(--tf-fg);
+  font-family: var(--tf-font-mono);
+  font-size: var(--tf-font-size-sm);
+}
+
+.tf-overlay-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tf-space-2);
+  margin-block-start: var(--tf-space-3);
+}
+
+.tf-overlay-output {
+  margin-block-start: var(--tf-space-3);
+  padding: var(--tf-space-3);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-bg-subtle);
+  color: var(--tf-fg);
+  font-family: var(--tf-font-mono);
+  font-size: var(--tf-font-size-sm);
+  white-space: pre-wrap;
+}
+
+.tf-button:focus-visible,
+.tf-input:focus-visible,
+.tf-select:focus-visible,
+.tf-textarea:focus-visible,
+.tf-checkbox:focus-visible,
+.tf-radio:focus-visible,
+.tf-search-result-link:focus-visible,
+.tf-overlay-toggle:focus-visible,
+.tf-overlay :focus-visible,
+.tf-dialog :focus-visible,
+.tf-booking-form :focus-visible,
+.tf-signup-form :focus-visible,
+.tf-search :focus-visible,
+.tf-option-picker :focus-visible,
+.tf-checkout :focus-visible,
+.tf-confirm-action :focus-visible {
+  outline: var(--tf-focus-width) solid var(--tf-focus-color);
+  outline-offset: var(--tf-focus-offset);
 }
