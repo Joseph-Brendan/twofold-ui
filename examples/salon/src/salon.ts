@@ -4,6 +4,7 @@ import type {
   HandlerFailure,
   OptionPickerProps,
   SearchBoxProps,
+  SignupFormProps,
 } from "twofold-ui";
 
 type BookingService = BookingFormProps["services"][number];
@@ -118,6 +119,52 @@ export const lengthOptions: OptionPickerProps["options"] = [
     unavailableReason: "Fully booked this week",
   },
 ];
+
+export const contactFields: SignupFormProps["fields"] = [
+  {
+    name: "name",
+    type: "name",
+    label: "Contact name",
+    required: true,
+  },
+  {
+    name: "email",
+    type: "email",
+    label: "Contact email",
+    required: true,
+  },
+  {
+    name: "phone",
+    type: "phone",
+    label: "Phone number",
+    required: true,
+  },
+  {
+    name: "message",
+    type: "message",
+    label: "Message",
+    required: true,
+  },
+  {
+    name: "updates",
+    type: "checkbox",
+    label: "Send me style tips",
+    consent: true,
+  },
+];
+
+export const onContactSubmit: SignupFormProps["onSubmit"] = async (values) => {
+  await delay(150);
+
+  const name = typeof values.name === "string" ? values.name : "";
+
+  return {
+    message:
+      name.length > 0
+        ? `Thank you, ${name}. We will reply soon.`
+        : "Thank you. We will reply soon.",
+  };
+};
 
 export const services: readonly SalonService[] = [
   {

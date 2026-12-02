@@ -1,6 +1,6 @@
 # Ada's Braids, Abuja
 
-A small one-page salon example for Twofold UI. It shows the optional theme, a hairstyle search, a hair length picker, a booking form and a deposit payment button. Search results, services, free times, bookings and demo payments live in memory. Nothing is sent to a server and the data resets when the page reloads.
+A small one-page salon example for Twofold UI. It shows the optional theme, a hairstyle search, a hair length picker, a booking form, a contact form and a deposit payment button. Search results, services, free times, bookings, contact messages and demo payments live in memory. Nothing is sent to a server and the data resets when the page reloads.
 
 ## Run it
 
@@ -47,6 +47,6 @@ WebMCP tests:
 pnpm test:webmcp
 ```
 
-This runs only on macOS. It starts Chromium with `--enable-features=WebMCP`, lists the search, hair length, BookingForm and deposit payment tools, searches hairstyles, checks availability, books a free time, reads a taken time error, chooses a hair length and pays the demo deposit. It is never part of CI.
+This runs only on macOS. It starts Chromium with `--enable-features=WebMCP`, lists the search, hair length, BookingForm, contact form and deposit payment tools, searches hairstyles, checks availability, books a free time, reads a taken time error, chooses a hair length, sends a contact message and pays the demo deposit. It is never part of CI.
 
 All browser waits have fixed limits and no test has retries.

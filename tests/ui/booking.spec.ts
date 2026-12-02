@@ -142,6 +142,31 @@ test("S6.3 a person chooses a hair length with the keyboard", async ({
   );
 });
 
+test("S6.5 a person sends the contact form in the example site", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  const form = page.locator(".tf-signup-form");
+
+  await form.getByRole("textbox", { name: "Contact name" }).fill("Ada Obi");
+  await form
+    .getByRole("textbox", { name: "Contact email" })
+    .fill("ada@example.com");
+  await form
+    .getByRole("textbox", { name: "Phone number" })
+    .fill("0803 123 4567");
+  await form
+    .getByRole("textbox", { name: "Message" })
+    .fill("Do you have space on Saturday?");
+  await form.getByRole("checkbox", { name: /Send me style tips/ }).check();
+  await form.getByRole("button", { name: "Send message" }).click();
+
+  const status = form.getByRole("status");
+  await expect(status).toContainText("Thank you, Ada Obi. We will reply soon.");
+  await expect(status).toBeFocused();
+});
+
 test("S6.2 a person pays the deposit in the example site", async ({ page }) => {
   await page.goto("/");
 

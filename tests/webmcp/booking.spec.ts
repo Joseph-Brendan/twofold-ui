@@ -93,7 +93,7 @@ async function callTool(
   );
 }
 
-test("S6.1, S6.2, S6.3 and S6.4 WebMCP lists all example actions and runs them as an agent", async ({
+test("S6.1, S6.2, S6.3, S6.4 and S6.5 WebMCP lists all example actions and runs them as an agent", async ({
   page,
 }) => {
   await page.goto("/");
@@ -120,6 +120,7 @@ test("S6.1, S6.2, S6.3 and S6.4 WebMCP lists all example actions and runs them a
       "choose_option",
       "pay",
       "search",
+      "submit_form",
     ]);
 
   const tools = await readTools(page);
@@ -128,6 +129,7 @@ test("S6.1, S6.2, S6.3 and S6.4 WebMCP lists all example actions and runs them a
   const chooseTool = tools.find((tool) => tool.name === "choose_option");
   const payTool = tools.find((tool) => tool.name === "pay");
   const searchTool = tools.find((tool) => tool.name === "search");
+  const submitTool = tools.find((tool) => tool.name === "submit_form");
 
   expect(checkTool).toMatchObject({
     name: "check_availability",
@@ -183,6 +185,36 @@ test("S6.1, S6.2, S6.3 and S6.4 WebMCP lists all example actions and runs them a
     },
     required: ["query"],
   });
+  expect(submitTool).toMatchObject({
+    name: "submit_form",
+    description:
+      "Submits the Contact us form on the page. Sends the entered contact or sign-up details.",
+    readOnlyHint: false,
+  });
+  expect(submitTool?.inputSchema).toMatchObject({
+    type: "object",
+    properties: {
+      name: {
+        type: "string",
+        description: "Contact name.",
+      },
+      email: {
+        type: "string",
+        description: "Contact email (email address).",
+      },
+      phone: {
+        type: "string",
+        description:
+          "Phone number, such as 0803 123 4567 or +234 803 123 4567.",
+      },
+      message: {
+        type: "string",
+        description: "Message.",
+      },
+    },
+    required: ["name", "email", "phone", "message"],
+  });
+  expect(JSON.stringify(submitTool?.inputSchema)).not.toContain("updates");
   expect(payTool).toMatchObject({
     name: "pay",
     description:
@@ -322,6 +354,67 @@ test("S6.1, S6.2, S6.3 and S6.4 WebMCP lists all example actions and runs them a
     code: "invalid_input",
     what: "Enter search words and valid filter values.",
     problems: [{ field: "filters.length" }],
+  });
+
+  const contactInput = {
+    name: "Ada Obi",
+    email: "ada@example.com",
+    phone: "0803 123 4567",
+    message: "Do you have space on Saturday?",
+  };
+
+  const contact = await callTool(page, "submit_form", contactInput);
+
+  expect(contact.isError).toBe(false);
+  expect(contact.result).toMatchObject({
+    ok: true,
+    summary: "Thank you, Ada Obi. We will reply soon.",
+    data: {
+      submitted: true,
+      values: {
+        name: "Ada Obi",
+        email: "ada@example.com",
+        phone: "+2348031234567",
+        message: "Do you have space on Saturday?",
+        updates: false,
+      },
+    },
+  });
+
+  const repeatedContact = await callTool(page, "submit_form", contactInput);
+
+  expect(repeatedContact.isError).toBe(true);
+  expect(repeatedContact.result).toMatchObject({
+    ok: false,
+    code: "already_done",
+    what: "This Contact us form was already submitted.",
+  });
+
+  const consentContact = await callTool(page, "submit_form", {
+    ...contactInput,
+    updates: true,
+  });
+
+  expect(consentContact.isError).toBe(true);
+  expect(consentContact.result).toMatchObject({
+    ok: false,
+    code: "needs_person",
+    what: "An agent cannot set 'Send me style tips'.",
+  });
+
+  const invalidContact = await callTool(page, "submit_form", {
+    name: "Ada Obi",
+    email: "ada",
+    phone: "123",
+    message: "",
+  });
+
+  expect(invalidContact.isError).toBe(true);
+  expect(invalidContact.result).toMatchObject({
+    ok: false,
+    code: "invalid_input",
+    what: "Some form fields are missing or invalid.",
+    problems: [{ field: "email" }, { field: "phone" }, { field: "message" }],
   });
 
   const payment = await callTool(page, "pay", {});

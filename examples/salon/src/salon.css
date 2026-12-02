@@ -163,6 +163,20 @@ h3 {
   margin-block-end: var(--tf-space-4);
 }
 
+.salon-contact {
+  padding-block: var(--tf-space-6);
+  background: var(--tf-bg-subtle);
+  border-block-start: 1px solid var(--tf-border);
+}
+
+.salon-contact-inner {
+  max-width: 44rem;
+}
+
+.salon-contact-inner > p {
+  max-width: 34rem;
+}
+
 .salon-deposit {
   margin-block-start: var(--tf-space-6);
   padding-block-start: var(--tf-space-4);

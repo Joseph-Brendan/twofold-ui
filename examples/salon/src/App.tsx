@@ -3,13 +3,16 @@ import {
   CheckoutButton,
   OptionPicker,
   SearchBox,
+  SignupForm,
 } from "twofold-ui";
 import {
+  contactFields,
   demoDate,
   depositAmount,
   getSlots,
   lengthOptions,
   onBook,
+  onContactSubmit,
   onPayDeposit,
   searchFilters,
   searchHairstyles,
@@ -117,6 +120,22 @@ export function App() {
                 onPay={onPayDeposit}
               />
             </div>
+          </div>
+        </section>
+
+        <section className="salon-contact">
+          <div className="salon-shell salon-contact-inner">
+            <h2>Contact us</h2>
+            <p>
+              Send a message and we will reply. The salon keeps this demo in
+              memory only.
+            </p>
+            <SignupForm
+              label="Contact us"
+              submitLabel="Send message"
+              fields={contactFields}
+              onSubmit={onContactSubmit}
+            />
           </div>
         </section>
       </main>

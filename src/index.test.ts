@@ -4,6 +4,7 @@ import {
   CheckoutButton,
   OptionPicker,
   SearchBox,
+  SignupForm,
   VERSION,
 } from "./index.js";
 
@@ -17,5 +18,6 @@ describe("S1 package skeleton", () => {
     expect(CheckoutButton).toBeDefined();
     expect(OptionPicker).toBeDefined();
     expect(SearchBox).toBeDefined();
+    expect(SignupForm).toBeDefined();
   });
 });
