@@ -135,6 +135,16 @@ h3 {
   font-size: var(--tf-font-size-sm);
 }
 
+.salon-search {
+  padding-block: var(--tf-space-6);
+  background: var(--tf-bg-subtle);
+  border-block-start: 1px solid var(--tf-border);
+}
+
+.salon-search-copy {
+  max-width: 36rem;
+}
+
 .salon-booking {
   padding-block: var(--tf-space-6);
   background: var(--tf-bg);

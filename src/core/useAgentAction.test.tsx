@@ -699,4 +699,83 @@ describe("S2, S4 and S5 useAgentAction hook", () => {
     };
     expect(baseInput.name).toBe("valid_prod");
   });
+
+  it("S2.2 and S5.2 uses an overridden schema and prepared values for nested input", async () => {
+    const { modelContext } = installFakeModelContext();
+    const handler = vi.fn(
+      (values: Readonly<Record<string, string | boolean>>) => ({
+        summary: `Searched ${String(values.query)}`,
+      }),
+    );
+
+    const { result } = renderHook(() =>
+      useAgentAction({
+        name: "search",
+        description: "Searches the list.",
+        risk: "read",
+        fields: [],
+        inputSchemaOverride: {
+          type: "object",
+          properties: {
+            query: {
+              type: "string",
+              description: "Search words.",
+            },
+          },
+          required: ["query"],
+        },
+        prepareInput: (rawInput) => {
+          if (
+            typeof rawInput !== "object" ||
+            rawInput === null ||
+            !("query" in rawInput) ||
+            typeof rawInput.query !== "string"
+          ) {
+            return {
+              ok: false,
+              error: buildErrorResult("invalid_input"),
+            };
+          }
+
+          return {
+            ok: true,
+            values: { query: rawInput.query.trim() },
+          };
+        },
+        available: true,
+        disabled: false,
+        handler,
+      }),
+    );
+
+    await waitFor(() => {
+      expect(result.current.registered).toBe(true);
+    });
+
+    const tool = (await modelContext.getTools())[0];
+    expect(tool).toBeDefined();
+    if (tool === undefined) {
+      return;
+    }
+
+    expect(tool.inputSchema).toMatchObject({
+      type: "object",
+      properties: {
+        query: {
+          type: "string",
+          description: "Search words.",
+        },
+      },
+      required: ["query"],
+    });
+
+    const parsed = parseToolEnvelope(
+      await modelContext.executeTool(tool, { query: "  braids  " }),
+    );
+    expect(parsed.result).toMatchObject({
+      ok: true,
+      summary: "Searched braids",
+    });
+    expect(handler).toHaveBeenCalledWith({ query: "braids" }, "agent");
+  });
 });

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { BookingForm, CheckoutButton, OptionPicker, VERSION } from "./index.js";
+import {
+  BookingForm,
+  CheckoutButton,
+  OptionPicker,
+  SearchBox,
+  VERSION,
+} from "./index.js";
 
 describe("S1 package skeleton", () => {
   it("S1.0 exports VERSION", () => {
@@ -10,5 +16,6 @@ describe("S1 package skeleton", () => {
     expect(BookingForm).toBeDefined();
     expect(CheckoutButton).toBeDefined();
     expect(OptionPicker).toBeDefined();
+    expect(SearchBox).toBeDefined();
   });
 });

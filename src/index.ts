@@ -7,6 +7,10 @@ export {
   OptionPicker,
   type OptionPickerProps,
 } from "./components/OptionPicker";
+export {
+  SearchBox,
+  type SearchBoxProps,
+} from "./components/SearchBox";
 export type { ErrorCode, HandlerFailure } from "./core/errors";
 export type {
   ActionError,

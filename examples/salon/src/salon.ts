@@ -3,6 +3,7 @@ import type {
   CheckoutButtonProps,
   HandlerFailure,
   OptionPickerProps,
+  SearchBoxProps,
 } from "twofold-ui";
 
 type BookingService = BookingFormProps["services"][number];
@@ -14,6 +15,89 @@ export interface SalonService extends BookingService {
 
 export const demoDate = "2026-12-05";
 export const depositAmount = 500000;
+
+interface SalonHairstyle {
+  readonly id: string;
+  readonly title: string;
+  readonly summary: string;
+  readonly url: string;
+  readonly length: "short" | "medium" | "long";
+}
+
+const hairstyles: readonly SalonHairstyle[] = [
+  {
+    id: "box-braids",
+    title: "Box braids",
+    summary: "Neat box braids with a soft finish.",
+    url: "#services",
+    length: "long",
+  },
+  {
+    id: "knotless",
+    title: "Knotless braids",
+    summary: "Lightweight knotless braids that are kind to the scalp.",
+    url: "#services",
+    length: "medium",
+  },
+  {
+    id: "cornrows",
+    title: "Cornrows",
+    summary: "Clean cornrows in straight lines or a simple pattern.",
+    url: "#services",
+    length: "short",
+  },
+  {
+    id: "passion-twists",
+    title: "Passion twists",
+    summary: "Soft twists with a natural texture.",
+    url: "#services",
+    length: "medium",
+  },
+  {
+    id: "feed-in-braids",
+    title: "Feed-in braids",
+    summary: "A natural blend with a neat finish.",
+    url: "#services",
+    length: "long",
+  },
+];
+
+export const searchFilters: NonNullable<SearchBoxProps["filters"]> = [
+  {
+    id: "length",
+    label: "Length",
+    options: [
+      { value: "short", label: "Short" },
+      { value: "medium", label: "Medium" },
+      { value: "long", label: "Long" },
+    ],
+  },
+];
+
+export const searchHairstyles: SearchBoxProps["onSearch"] = async (
+  query,
+  filters,
+) => {
+  await delay(150);
+
+  const needle = query.toLowerCase();
+  const length = filters.length ?? "";
+
+  return hairstyles
+    .filter((hairstyle) => {
+      const text = `${hairstyle.title} ${hairstyle.summary}`.toLowerCase();
+      const matchesText = text.includes(needle);
+      const matchesLength = length.length === 0 || hairstyle.length === length;
+
+      return matchesText && matchesLength;
+    })
+    .map((hairstyle) => ({
+      id: hairstyle.id,
+      title: hairstyle.title,
+      summary: hairstyle.summary,
+      url: hairstyle.url,
+    }));
+};
 
 export const lengthOptions: OptionPickerProps["options"] = [
   {

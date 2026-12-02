@@ -52,9 +52,10 @@ export interface FieldDefinition {
 }
 
 export interface JsonSchemaProperty {
-  readonly type: "string" | "boolean";
+  readonly type: "string" | "boolean" | "object";
   readonly description: string;
   readonly enum?: readonly string[];
+  readonly properties?: Readonly<Record<string, JsonSchemaProperty>>;
 }
 
 export interface JsonObjectSchema {

@@ -84,6 +84,32 @@ test("S6.1 a taken time is never offered and a fully booked day shows no times",
   );
 });
 
+test("S6.4 a person searches for a hairstyle with the keyboard", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  const search = page.locator(".tf-search");
+  const query = search.getByRole("searchbox", { name: "Hairstyles" });
+
+  await page.keyboard.press("Tab");
+  await expect(query).toBeFocused();
+
+  await page.keyboard.type("box");
+  await page.keyboard.press("Tab");
+  await expect(search.getByRole("combobox", { name: "Length" })).toBeFocused();
+
+  await page.keyboard.press("Tab");
+  await expect(search.getByRole("button", { name: "Search" })).toBeFocused();
+
+  await page.keyboard.press("Enter");
+
+  const status = search.getByRole("status");
+  await expect(status).toContainText("Found 1 result for 'box'.");
+  await expect(status).toBeFocused();
+  await expect(search.getByRole("link", { name: "Box braids" })).toBeVisible();
+});
+
 test("S6.3 a person chooses a hair length with the keyboard", async ({
   page,
 }) => {
@@ -100,7 +126,7 @@ test("S6.3 a person chooses a hair length with the keyboard", async ({
     picker.getByText("Unavailable: Fully booked this week"),
   ).toBeVisible();
 
-  await page.keyboard.press("Tab");
+  await tabTo(page, midBack);
   await expect(midBack).toBeFocused();
 
   await page.keyboard.press("ArrowDown");

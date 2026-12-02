@@ -6,7 +6,11 @@ import {
   type RegistryActionStatus,
 } from "./describe";
 import type { HandlerFailure } from "./errors";
-import { type FieldDefinition, fieldsToJsonSchema } from "./fields";
+import {
+  type FieldDefinition,
+  fieldsToJsonSchema,
+  type JsonObjectSchema,
+} from "./fields";
 import { removeRegistryAction, upsertRegistryAction } from "./registry";
 import {
   type ActionError,
@@ -31,6 +35,16 @@ export type AgentHandlerOutput =
   | ActionResult
   | HandlerFailure;
 
+export type PreparedActionInput =
+  | {
+      readonly ok: true;
+      readonly values: Readonly<Record<string, string | boolean>>;
+    }
+  | {
+      readonly ok: false;
+      readonly error: ActionError;
+    };
+
 export interface AgentActionInput {
   readonly name: string;
   readonly description: string;
@@ -38,6 +52,8 @@ export interface AgentActionInput {
   readonly untrustedContent?: boolean;
   readonly formattedAmount?: string;
   readonly fields: readonly FieldDefinition[];
+  readonly inputSchemaOverride?: JsonObjectSchema;
+  readonly prepareInput?: (rawInput: unknown) => PreparedActionInput;
   readonly consentState?: Readonly<Record<string, boolean>>;
   readonly preValidate?: (rawInput: unknown) => ActionError | null;
   readonly available: boolean;
@@ -171,7 +187,8 @@ export function useAgentAction(input: AgentActionInput): UseAgentActionState {
           risk: input.risk,
         },
   );
-  const inputSchema = fieldsToJsonSchema(input.fields);
+  const inputSchema =
+    input.inputSchemaOverride ?? fieldsToJsonSchema(input.fields);
   const annotations = riskToAnnotations(
     input.risk,
     input.untrustedContent !== undefined
@@ -201,22 +218,34 @@ export function useAgentAction(input: AgentActionInput): UseAgentActionState {
         }
       }
 
-      const validation = validateInput(
-        current.fields,
-        rawInput,
-        current.consentState !== undefined
-          ? { consentState: current.consentState }
-          : undefined,
-      );
-      if (!validation.ok) {
-        current.onResult?.(validation.error);
-        return validation.error;
+      let values: Readonly<Record<string, string | boolean>>;
+
+      if (current.prepareInput !== undefined) {
+        const prepared = current.prepareInput(rawInput);
+        if (!prepared.ok) {
+          current.onResult?.(prepared.error);
+          return prepared.error;
+        }
+        values = prepared.values;
+      } else {
+        const validation = validateInput(
+          current.fields,
+          rawInput,
+          current.consentState !== undefined
+            ? { consentState: current.consentState }
+            : undefined,
+        );
+        if (!validation.ok) {
+          current.onResult?.(validation.error);
+          return validation.error;
+        }
+        values = validation.values;
       }
 
       lock.current = true;
       let finalResult: ActionResult;
       try {
-        const outcome = await current.handler(validation.values, "agent");
+        const outcome = await current.handler(values, "agent");
         finalResult = normalizeHandlerOutcome(outcome);
       } catch {
         finalResult = buildErrorResult("handler_failed");

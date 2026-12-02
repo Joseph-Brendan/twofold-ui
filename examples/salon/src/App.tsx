@@ -1,4 +1,9 @@
-import { BookingForm, CheckoutButton, OptionPicker } from "twofold-ui";
+import {
+  BookingForm,
+  CheckoutButton,
+  OptionPicker,
+  SearchBox,
+} from "twofold-ui";
 import {
   demoDate,
   depositAmount,
@@ -6,6 +11,8 @@ import {
   lengthOptions,
   onBook,
   onPayDeposit,
+  searchFilters,
+  searchHairstyles,
   services,
 } from "./salon";
 
@@ -53,6 +60,21 @@ export function App() {
                 </li>
               ))}
             </ul>
+          </div>
+        </section>
+
+        <section className="salon-search">
+          <div className="salon-shell">
+            <h2>Find a style</h2>
+            <p className="salon-search-copy">
+              Search by name or keyword, then filter by length.
+            </p>
+            <SearchBox
+              label="Hairstyles"
+              placeholder="Try box braids"
+              filters={searchFilters}
+              onSearch={searchHairstyles}
+            />
           </div>
         </section>
 

@@ -7,6 +7,7 @@ interface ToolInfo {
   readonly description: string;
   readonly readOnlyHint: boolean | undefined;
   readonly consequentialHint: boolean | undefined;
+  readonly untrustedContentHint: boolean | undefined;
   readonly inputSchema: object | undefined;
 }
 
@@ -30,6 +31,7 @@ async function readTools(page: Page): Promise<readonly ToolInfo[]> {
       description: tool.description,
       readOnlyHint: tool.annotations?.readOnlyHint,
       consequentialHint: tool.annotations?.consequentialHint,
+      untrustedContentHint: tool.annotations?.untrustedContentHint,
       inputSchema: tool.inputSchema,
     }));
   });
@@ -91,7 +93,7 @@ async function callTool(
   );
 }
 
-test("S6.1, S6.2 and S6.3 WebMCP lists all example actions and runs them as an agent", async ({
+test("S6.1, S6.2, S6.3 and S6.4 WebMCP lists all example actions and runs them as an agent", async ({
   page,
 }) => {
   await page.goto("/");
@@ -117,6 +119,7 @@ test("S6.1, S6.2 and S6.3 WebMCP lists all example actions and runs them as an a
       "check_availability",
       "choose_option",
       "pay",
+      "search",
     ]);
 
   const tools = await readTools(page);
@@ -124,6 +127,7 @@ test("S6.1, S6.2 and S6.3 WebMCP lists all example actions and runs them as an a
   const bookTool = tools.find((tool) => tool.name === "book_appointment");
   const chooseTool = tools.find((tool) => tool.name === "choose_option");
   const payTool = tools.find((tool) => tool.name === "pay");
+  const searchTool = tools.find((tool) => tool.name === "search");
 
   expect(checkTool).toMatchObject({
     name: "check_availability",
@@ -151,6 +155,34 @@ test("S6.1, S6.2 and S6.3 WebMCP lists all example actions and runs them as an a
     required: ["value"],
   });
   expect(JSON.stringify(chooseTool?.inputSchema)).not.toContain("waist");
+  expect(searchTool).toMatchObject({
+    name: "search",
+    description:
+      "Searches Hairstyles by keyword and optional filters. Changes nothing on the page.",
+    readOnlyHint: true,
+    untrustedContentHint: true,
+  });
+  expect(searchTool?.inputSchema).toMatchObject({
+    type: "object",
+    properties: {
+      query: {
+        type: "string",
+        description: "Search words to look up.",
+      },
+      filters: {
+        type: "object",
+        description: "Optional filter values to narrow results.",
+        properties: {
+          length: {
+            type: "string",
+            description: "Length",
+            enum: ["short", "medium", "long"],
+          },
+        },
+      },
+    },
+    required: ["query"],
+  });
   expect(payTool).toMatchObject({
     name: "pay",
     description:
@@ -257,6 +289,39 @@ test("S6.1, S6.2 and S6.3 WebMCP lists all example actions and runs them as an a
     what: "Waist length is not available right now.",
     why: "Fully booked this week",
     fix: "Available choices are: shoulder (Shoulder length), mid-back (Mid-back).",
+  });
+
+  const search = await callTool(page, "search", { query: "box" });
+
+  expect(search.isError).toBe(false);
+  expect(search.result).toMatchObject({
+    ok: true,
+    summary: "Found 1 result for 'box'.",
+    data: {
+      query: "box",
+      totalCount: 1,
+      results: [
+        {
+          id: "box-braids",
+          title: "Box braids",
+          summary: "Neat box braids with a soft finish.",
+          url: "#services",
+        },
+      ],
+    },
+  });
+
+  const invalidSearch = await callTool(page, "search", {
+    query: "braids",
+    filters: { length: "huge" },
+  });
+
+  expect(invalidSearch.isError).toBe(true);
+  expect(invalidSearch.result).toMatchObject({
+    ok: false,
+    code: "invalid_input",
+    what: "Enter search words and valid filter values.",
+    problems: [{ field: "filters.length" }],
   });
 
   const payment = await callTool(page, "pay", {});
