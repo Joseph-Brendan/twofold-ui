@@ -26,5 +26,3 @@ export type {
   ActionSuccess,
   FieldProblem,
 } from "./core/results";
-
-export const VERSION = "0.0.0";

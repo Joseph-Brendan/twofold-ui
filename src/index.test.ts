@@ -1,25 +1,50 @@
 import { describe, expect, it } from "vitest";
-import {
-  BookingForm,
-  CheckoutButton,
-  ConfirmAction,
-  OptionPicker,
-  SearchBox,
-  SignupForm,
-  VERSION,
+import type {
+  ActionError,
+  ActionResult,
+  ActionSuccess,
+  BookingFormProps,
+  CheckoutButtonProps,
+  ConfirmActionProps,
+  ErrorCode,
+  FieldProblem,
+  HandlerFailure,
+  OptionPickerProps,
+  SearchBoxProps,
+  SignupFormProps,
 } from "./index.js";
+import * as publicApi from "./index.js";
 
-describe("S1 package skeleton", () => {
-  it("S1.0 exports VERSION", () => {
-    expect(VERSION).toBe("0.0.0");
+type PublicTypeExports = [
+  BookingFormProps,
+  CheckoutButtonProps,
+  ConfirmActionProps,
+  OptionPickerProps,
+  SearchBoxProps,
+  SignupFormProps,
+  ActionError,
+  ActionResult,
+  ActionSuccess,
+  ErrorCode,
+  FieldProblem,
+  HandlerFailure,
+];
+
+const publicTypeExports: PublicTypeExports | null = null;
+
+describe("S10 package exports", () => {
+  it("S10 exports exactly the six components from the package root", () => {
+    expect(Object.keys(publicApi).sort()).toEqual([
+      "BookingForm",
+      "CheckoutButton",
+      "ConfirmAction",
+      "OptionPicker",
+      "SearchBox",
+      "SignupForm",
+    ]);
   });
 
-  it("S10 exports the built components from the package root", () => {
-    expect(BookingForm).toBeDefined();
-    expect(CheckoutButton).toBeDefined();
-    expect(ConfirmAction).toBeDefined();
-    expect(OptionPicker).toBeDefined();
-    expect(SearchBox).toBeDefined();
-    expect(SignupForm).toBeDefined();
+  it("S10 exposes the designed prop, result and error types", () => {
+    expect(publicTypeExports).toBeNull();
   });
 });
