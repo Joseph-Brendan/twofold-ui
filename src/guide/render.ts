@@ -31,6 +31,28 @@ export function renderComponentList(): string {
   ].join("\n");
 }
 
+function demoteHeadings(text: string): string {
+  return text.replace(/^(#{1,6}) /gm, (_match, hashes: string) => {
+    return `#${hashes} `;
+  });
+}
+
+export function renderAllComponentDocs(): string {
+  const sections = COMPONENT_GUIDES.map((guide) =>
+    demoteHeadings(renderComponentGuide(guide)),
+  );
+
+  return [
+    "# Twofold UI components",
+    "",
+    "This page is generated from `src/guide` by `scripts/generate-docs.mjs`. Do not edit it by hand.",
+    "",
+    "Every component works normally for people and also offers named actions to visiting AI agents.",
+    "",
+    sections.join("\n\n---\n\n"),
+  ].join("\n");
+}
+
 export function renderComponentGuide(guide: ComponentGuide): string {
   const propLines = guide.props.map((prop) => {
     const required = prop.required ? "required" : "optional";

@@ -52,7 +52,9 @@
     "check:package": "node -e \"console.log('check:package: not added yet')\"",
     "test:smoke": "node -e \"console.log('test:smoke: not added yet')\"",
     "example:dev": "pnpm --filter twofold-ui-salon-example dev",
-    "example:build": "pnpm --filter twofold-ui-salon-example build"
+    "example:build": "pnpm --filter twofold-ui-salon-example build",
+    "docs:components": "node scripts/generate-docs.mjs",
+    "docs:check": "node scripts/generate-docs.mjs --check"
   },
   "peerDependencies": {
     "react": ">=18",

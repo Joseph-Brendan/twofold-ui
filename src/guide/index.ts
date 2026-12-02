@@ -9,6 +9,7 @@ export {
 } from "./components";
 export {
   buildPromptPack,
+  renderAllComponentDocs,
   renderComponentGuide,
   renderComponentList,
   renderReplacementSteps,

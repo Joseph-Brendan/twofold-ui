@@ -8,6 +8,7 @@ import {
   COMPONENT_NAMES,
   findComponentGuide,
   PACKAGE_VERSION,
+  renderAllComponentDocs,
   renderComponentGuide,
   renderComponentList,
   renderReplacementSteps,
@@ -64,6 +65,17 @@ describe("S9.4 one guide source for the command and MCP server", () => {
       expect(guide.example).toContain(guide.name);
       expect(guide.connect.length).toBeGreaterThan(0);
       expect(guide.prompt.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("S9.4 renders the combined components page from the same guides", () => {
+    const text = renderAllComponentDocs();
+
+    expect(text).toContain("# Twofold UI components");
+    expect(text).toContain("scripts/generate-docs.mjs");
+    for (const guide of COMPONENT_GUIDES) {
+      expect(text).toContain(`## ${guide.name}`);
+      expect(text).toContain(guide.importLine);
     }
   });
 
