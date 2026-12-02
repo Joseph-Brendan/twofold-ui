@@ -4,6 +4,10 @@ export {
   type CheckoutButtonProps,
 } from "./components/CheckoutButton";
 export {
+  ConfirmAction,
+  type ConfirmActionProps,
+} from "./components/ConfirmAction";
+export {
   OptionPicker,
   type OptionPickerProps,
 } from "./components/OptionPicker";

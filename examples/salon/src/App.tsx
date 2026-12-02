@@ -1,17 +1,20 @@
 import {
   BookingForm,
   CheckoutButton,
+  ConfirmAction,
   OptionPicker,
   SearchBox,
   SignupForm,
 } from "twofold-ui";
 import {
+  cancelConsequence,
   contactFields,
   demoDate,
   depositAmount,
   getSlots,
   lengthOptions,
   onBook,
+  onCancelBooking,
   onContactSubmit,
   onPayDeposit,
   searchFilters,
@@ -118,6 +121,20 @@ export function App() {
                 itemLabel="Deposit for your appointment"
                 buttonLabel="Pay deposit"
                 onPay={onPayDeposit}
+              />
+            </div>
+
+            <div className="salon-cancel">
+              <h3>Cancel a booking</h3>
+              <p>
+                This demo booking can be cancelled once. The button asks before
+                anything changes.
+              </p>
+              <ConfirmAction
+                actionName="cancel_booking"
+                buttonLabel="Cancel my booking"
+                consequence={cancelConsequence}
+                onConfirm={onCancelBooking}
               />
             </div>
           </div>

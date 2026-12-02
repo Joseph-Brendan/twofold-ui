@@ -167,6 +167,50 @@ test("S6.5 a person sends the contact form in the example site", async ({
   await expect(status).toBeFocused();
 });
 
+test("S6.6 a person cancels a booking in the example site", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  const action = page.locator(".tf-confirm-action");
+  const trigger = action.getByRole("button", { name: "Cancel my booking" });
+
+  await trigger.click();
+
+  const dialog = page.getByRole("dialog", {
+    name: "Confirm: Cancel my booking",
+  });
+  await expect(dialog).toBeVisible();
+  await expect(
+    dialog.getByText(
+      "This cancels Ada Obi's demo appointment on 5 December 2026 at 12:00. This cannot be undone.",
+    ),
+  ).toBeVisible();
+  await expect(
+    dialog.getByRole("button", { name: "Cancel", exact: true }),
+  ).toBeFocused();
+
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await expect(action.getByRole("status")).not.toContainText(
+    "Your demo booking has been cancelled.",
+  );
+
+  await trigger.click();
+  await page
+    .getByRole("dialog", { name: "Confirm: Cancel my booking" })
+    .getByRole("button", { name: "Yes, cancel my booking" })
+    .click();
+
+  const status = action.getByRole("status");
+  await expect(status).toContainText("Your demo booking has been cancelled.");
+  await expect(status).toBeFocused();
+  await expect(
+    action.getByRole("button", { name: "Cancel my booking complete" }),
+  ).toBeDisabled();
+});
+
 test("S6.2 a person pays the deposit in the example site", async ({ page }) => {
   await page.goto("/");
 

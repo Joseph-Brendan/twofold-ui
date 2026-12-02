@@ -191,6 +191,20 @@ h3 {
   margin-block-start: var(--tf-space-3);
 }
 
+.salon-cancel {
+  margin-block-start: var(--tf-space-6);
+  padding-block-start: var(--tf-space-4);
+  border-block-start: 1px solid var(--tf-border);
+}
+
+.salon-cancel > p {
+  max-width: 34rem;
+}
+
+.salon-cancel > .tf-confirm-action {
+  margin-block-start: var(--tf-space-3);
+}
+
 .salon-footer {
   color: var(--tf-fg-muted);
   font-size: var(--tf-font-size-sm);

@@ -1,6 +1,7 @@
 import type {
   BookingFormProps,
   CheckoutButtonProps,
+  ConfirmActionProps,
   HandlerFailure,
   OptionPickerProps,
   SearchBoxProps,
@@ -164,6 +165,15 @@ export const onContactSubmit: SignupFormProps["onSubmit"] = async (values) => {
         ? `Thank you, ${name}. We will reply soon.`
         : "Thank you. We will reply soon.",
   };
+};
+
+export const cancelConsequence =
+  "This cancels Ada Obi's demo appointment on 5 December 2026 at 12:00.";
+
+export const onCancelBooking: ConfirmActionProps["onConfirm"] = async () => {
+  await delay(150);
+
+  return { message: "Your demo booking has been cancelled." };
 };
 
 export const services: readonly SalonService[] = [

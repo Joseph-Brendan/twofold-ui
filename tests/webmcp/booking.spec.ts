@@ -93,7 +93,7 @@ async function callTool(
   );
 }
 
-test("S6.1, S6.2, S6.3, S6.4 and S6.5 WebMCP lists all example actions and runs them as an agent", async ({
+test("S6.1, S6.2, S6.3, S6.4, S6.5 and S6.6 WebMCP lists all example actions and runs them as an agent", async ({
   page,
 }) => {
   await page.goto("/");
@@ -116,6 +116,7 @@ test("S6.1, S6.2, S6.3, S6.4 and S6.5 WebMCP lists all example actions and runs 
     )
     .toEqual([
       "book_appointment",
+      "cancel_booking",
       "check_availability",
       "choose_option",
       "pay",
@@ -126,6 +127,7 @@ test("S6.1, S6.2, S6.3, S6.4 and S6.5 WebMCP lists all example actions and runs 
   const tools = await readTools(page);
   const checkTool = tools.find((tool) => tool.name === "check_availability");
   const bookTool = tools.find((tool) => tool.name === "book_appointment");
+  const cancelTool = tools.find((tool) => tool.name === "cancel_booking");
   const chooseTool = tools.find((tool) => tool.name === "choose_option");
   const payTool = tools.find((tool) => tool.name === "pay");
   const searchTool = tools.find((tool) => tool.name === "search");
@@ -138,6 +140,28 @@ test("S6.1, S6.2, S6.3, S6.4 and S6.5 WebMCP lists all example actions and runs 
   expect(bookTool).toMatchObject({
     name: "book_appointment",
     readOnlyHint: false,
+  });
+  expect(cancelTool).toMatchObject({
+    name: "cancel_booking",
+    description:
+      "This cancels Ada Obi's demo appointment on 5 December 2026 at 12:00. This action cannot be undone.",
+    readOnlyHint: false,
+    consequentialHint: true,
+  });
+  expect(cancelTool?.inputSchema).toMatchObject({
+    type: "object",
+    properties: {
+      confirm: {
+        type: "boolean",
+        description: "Must be true to run this permanent action.",
+      },
+      reason: {
+        type: "string",
+        description:
+          "Short plain-English reason for running this permanent action (up to 200 characters).",
+      },
+    },
+    required: ["confirm", "reason"],
   });
   expect(chooseTool).toMatchObject({
     name: "choose_option",
@@ -415,6 +439,44 @@ test("S6.1, S6.2, S6.3, S6.4 and S6.5 WebMCP lists all example actions and runs 
     code: "invalid_input",
     what: "Some form fields are missing or invalid.",
     problems: [{ field: "email" }, { field: "phone" }, { field: "message" }],
+  });
+
+  const unconfirmedCancel = await callTool(page, "cancel_booking", {});
+
+  expect(unconfirmedCancel.isError).toBe(true);
+  expect(unconfirmedCancel.result).toMatchObject({
+    ok: false,
+    code: "needs_confirmation",
+    what: "Confirmation and a short reason are required before running Cancel my booking.",
+    why: "This cancels Ada Obi's demo appointment on 5 December 2026 at 12:00. This action cannot be undone.",
+    next: "Confirm with the person, then call cancel_booking with confirm: true and a short reason.",
+  });
+
+  const cancellation = await callTool(page, "cancel_booking", {
+    confirm: true,
+    reason: "Ada asked to cancel.",
+  });
+
+  expect(cancellation.isError).toBe(false);
+  expect(cancellation.result).toMatchObject({
+    ok: true,
+    summary: "Your demo booking has been cancelled.",
+    data: {
+      confirmed: true,
+      reason: "Ada asked to cancel.",
+    },
+  });
+
+  const repeatedCancellation = await callTool(page, "cancel_booking", {
+    confirm: true,
+    reason: "Ada asked again.",
+  });
+
+  expect(repeatedCancellation.isError).toBe(true);
+  expect(repeatedCancellation.result).toMatchObject({
+    ok: false,
+    code: "already_done",
+    what: "Cancel my booking has already been completed.",
   });
 
   const payment = await callTool(page, "pay", {});
