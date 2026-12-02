@@ -20,6 +20,7 @@ export default defineConfig({
     "react/jsx-dev-runtime",
     "use-webmcp-tool",
     "@modelcontextprotocol/server",
+    "@modelcontextprotocol/server/stdio",
   ],
   async onSuccess() {
     await mkdir("dist", { recursive: true });

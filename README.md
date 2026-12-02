@@ -24,3 +24,16 @@ export function App() {
 ```
 
 The overlay lists every Twofold action on the page, shows its status and inputs, and runs the developer's real handler when you choose "Try as agent". It reads only Twofold's internal action list, so it works with or without browser agent support and never makes a network request.
+
+## Command and MCP server
+
+The package includes a `twofold-ui` command:
+
+```bash
+pnpm exec twofold-ui prompts
+pnpm exec twofold-ui mcp
+pnpm exec twofold-ui --help
+pnpm exec twofold-ui --version
+```
+
+`prompts` prints ready-to-paste prompts for a coding agent. `mcp` runs a local MCP server over stdio with four read-only tools for choosing components, reading one component guide, reading the setup steps, and planning a replacement. The command never reads or changes your project files and never uses the network.
