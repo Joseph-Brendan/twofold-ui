@@ -14,6 +14,10 @@ export default defineConfig({
         replacement: `${librarySource}/index.ts`,
       },
       {
+        find: /^twofold-ui\/overlay$/,
+        replacement: `${librarySource}/overlay.ts`,
+      },
+      {
         find: /^twofold-ui\/theme\.css$/,
         replacement: `${librarySource}/theme.css`,
       },

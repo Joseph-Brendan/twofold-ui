@@ -242,7 +242,7 @@ describe("S8.2 and S8.3 theme.css", () => {
     }
   });
 
-  it("S8.2 pnpm build produces dist/theme.css with the same content", async () => {
+  it("S8.2, S2.8 and S10 builds theme.css and keeps overlay code out of the main entry", async () => {
     await execAsync("pnpm build", {
       cwd: projectRoot,
       timeout: 90000,
@@ -251,7 +251,30 @@ describe("S8.2 and S8.3 theme.css", () => {
 
     const source = await readTheme();
     const built = await readFile(themeBuildPath, "utf8");
+    const mainBundle = await readFile(
+      join(projectRoot, "dist", "index.js"),
+      "utf8",
+    );
+    const overlayBundle = await readFile(
+      join(projectRoot, "dist", "overlay.js"),
+      "utf8",
+    );
+    const mainTypes = await readFile(
+      join(projectRoot, "dist", "index.d.ts"),
+      "utf8",
+    );
+    const overlayTypes = await readFile(
+      join(projectRoot, "dist", "overlay.d.ts"),
+      "utf8",
+    );
 
     expect(built).toBe(source);
+    expect(mainBundle).not.toContain("tf-overlay-panel");
+    expect(mainBundle).not.toContain("Developer overlay");
+    expect(mainBundle).not.toContain("Try as agent");
+    expect(overlayBundle).toContain("tf-overlay-panel");
+    expect(overlayBundle).toContain("Try as agent");
+    expect(mainTypes).not.toContain("AgentOverlay");
+    expect(overlayTypes).toContain("AgentOverlay");
   }, 120000);
 });
