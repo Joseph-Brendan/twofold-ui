@@ -230,7 +230,7 @@ Replaces: A destructive cancel, delete or remove button.
 
 Import: `import { ConfirmAction } from "twofold-ui";`
 
-Risk level: actionName (irreversible)
+Risk level: developer-chosen action name (irreversible)
 
 ### Props
 

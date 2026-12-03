@@ -483,6 +483,41 @@ describe("S6.5 SignupForm agent action", () => {
     });
   });
 
+  it("S6.5 reads live consent when the person unticks and an agent calls at the same moment", async () => {
+    const user = userEvent.setup();
+    const { modelContext } = installFakeModelContext();
+    const onSubmit = vi.fn(() => ({ message: "Saved." }));
+
+    render(
+      <SignupForm
+        label="Contact us"
+        fields={requiredConsentFields}
+        onSubmit={onSubmit}
+      />,
+    );
+
+    const tool = await getTool(modelContext);
+    const consent = screen.getByRole("checkbox", {
+      name: /Send me style tips/,
+    });
+
+    await user.click(consent);
+    expect(Reflect.get(consent, "checked")).toBe(true);
+
+    consent.click();
+    const parsed = parseToolEnvelope(
+      await modelContext.executeTool(tool, validInput),
+    );
+
+    expect(parsed.isError).toBe(true);
+    expect(parsed.result).toMatchObject({
+      ok: false,
+      code: "needs_person",
+      what: "A person must tick 'Send me style tips' on the page.",
+    });
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it("S6.5 passes an optional consent box as the person left it and never blocks", async () => {
     const user = userEvent.setup();
     const { modelContext } = installFakeModelContext();

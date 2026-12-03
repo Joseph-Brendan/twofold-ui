@@ -171,6 +171,44 @@ describe("S6.6 ConfirmAction agent action", () => {
     expect(onConfirm).not.toHaveBeenCalled();
   });
 
+  it("S5.2 rejects unknown fields with invalid_input and does nothing", async () => {
+    const { modelContext } = installFakeModelContext();
+    const onConfirm = vi.fn(() => ({}));
+
+    render(
+      <ConfirmAction
+        actionName="cancel_booking"
+        buttonLabel="Cancel my booking"
+        consequence={CONSEQUENCE}
+        onConfirm={onConfirm}
+      />,
+    );
+
+    const tool = await getTool(modelContext);
+    const parsed = parseToolEnvelope(
+      await modelContext.executeTool(tool, {
+        confirm: true,
+        reason: "Ada asked.",
+        extra: "not allowed",
+      }),
+    );
+
+    expect(parsed.isError).toBe(true);
+    expect(parsed.result).toMatchObject({
+      ok: false,
+      code: "invalid_input",
+      what: "ConfirmAction takes only confirm and reason.",
+      problems: [
+        {
+          field: "extra",
+          what: "Unknown field.",
+          fix: "Remove it.",
+        },
+      ],
+    });
+    expect(onConfirm).not.toHaveBeenCalled();
+  });
+
   it("S6.6 trims the reason, runs onConfirm once and returns the confirmed data", async () => {
     const { modelContext } = installFakeModelContext();
     const onConfirm = vi.fn((): ConfirmHandlerResult => undefined);

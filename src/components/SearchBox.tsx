@@ -275,8 +275,8 @@ function validateSearchInput(
       error: buildInvalidInputError([
         {
           field: "input",
-          what: "Expected an object of named fields.",
-          fix: "Pass an object with query and optional filters.",
+          what: "Expected named values for the fields.",
+          fix: "Pass named values for query and optional filters.",
         },
       ]),
     };
@@ -319,7 +319,7 @@ function validateSearchInput(
       problems.push({
         field: "filters",
         what: "Filters must be a set of named values.",
-        fix: "Send filters as an object.",
+        fix: "Send filters as named values.",
       });
     } else {
       for (const key of Object.keys(rawFilters)) {
@@ -952,7 +952,10 @@ export const SearchBox = React.forwardRef<HTMLElement, SearchBoxProps>(
           {displayProblems.length > 0 ? (
             <ul className="tf-error-list">
               {displayProblems.map((problem, index) => (
-                <li key={`${problem.field}-${String(index)}`}>
+                <li
+                  className="tf-error-item"
+                  key={`${problem.field}-${String(index)}`}
+                >
                   {problem.what} {problem.fix}
                 </li>
               ))}

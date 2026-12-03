@@ -14,6 +14,8 @@ import {
   validComponentNames,
 } from "../guide/index.js";
 
+const MAX_COMPONENT_NAME_LENGTH = 64;
+const MAX_CURRENT_DESCRIPTION_LENGTH = 1000;
 const EMPTY_INPUT = fromJsonSchema({ type: "object", properties: {} });
 
 const COMPONENT_INPUT = fromJsonSchema<{ component: string }>({
@@ -21,7 +23,7 @@ const COMPONENT_INPUT = fromJsonSchema<{ component: string }>({
   properties: {
     component: {
       type: "string",
-      description: `Component name. Valid names: ${validComponentNames()}.`,
+      description: `Component name (${String(MAX_COMPONENT_NAME_LENGTH)} characters or fewer). Valid names: ${validComponentNames()}.`,
     },
   },
   required: ["component"],
@@ -35,12 +37,11 @@ const REPLACEMENT_INPUT = fromJsonSchema<{
   properties: {
     component: {
       type: "string",
-      description: `Component name. Valid names: ${validComponentNames()}.`,
+      description: `Component name (${String(MAX_COMPONENT_NAME_LENGTH)} characters or fewer). Valid names: ${validComponentNames()}.`,
     },
     current: {
       type: "string",
-      description:
-        "A short plain description of the current form or button that this component should replace.",
+      description: `A short plain description of the current form or button that this component should replace (${String(MAX_CURRENT_DESCRIPTION_LENGTH)} characters or fewer).`,
     },
   },
   required: ["component", "current"],
@@ -56,6 +57,20 @@ function textResult(text: string, isError = false): CallToolResult {
 function unknownComponentResult(name: string): CallToolResult {
   return textResult(
     `Unknown component "${name}". Valid names: ${validComponentNames()}.`,
+    true,
+  );
+}
+
+function longComponentResult(): CallToolResult {
+  return textResult(
+    `Component name is too long. Use ${String(MAX_COMPONENT_NAME_LENGTH)} characters or fewer.`,
+    true,
+  );
+}
+
+function longCurrentResult(): CallToolResult {
+  return textResult(
+    `Current setup description is too long. Use ${String(MAX_CURRENT_DESCRIPTION_LENGTH)} characters or fewer.`,
     true,
   );
 }
@@ -86,6 +101,10 @@ export function createMcpServer(): McpServer {
       annotations: { readOnlyHint: true },
     },
     async ({ component }) => {
+      if (component.length > MAX_COMPONENT_NAME_LENGTH) {
+        return longComponentResult();
+      }
+
       const guide = findComponentGuide(component);
 
       if (guide === undefined) {
@@ -116,6 +135,14 @@ export function createMcpServer(): McpServer {
       annotations: { readOnlyHint: true },
     },
     async ({ component, current }) => {
+      if (component.length > MAX_COMPONENT_NAME_LENGTH) {
+        return longComponentResult();
+      }
+
+      if (current.length > MAX_CURRENT_DESCRIPTION_LENGTH) {
+        return longCurrentResult();
+      }
+
       const guide = findComponentGuide(component);
 
       if (guide === undefined) {

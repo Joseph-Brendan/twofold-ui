@@ -145,6 +145,35 @@ describe("S9.3 and S9.4 Twofold MCP tools", () => {
     }
   });
 
+  it("S9.3 caps component names and current descriptions without repeating them", async () => {
+    const client = await connectClient();
+    const longComponent = "x".repeat(65);
+    const longCurrent = "x".repeat(1001);
+
+    const componentResult = await client.callTool({
+      name: "twofold_get_component_guide",
+      arguments: { component: longComponent },
+    });
+    const currentResult = await client.callTool({
+      name: "twofold_get_replacement_steps",
+      arguments: { component: "BookingForm", current: longCurrent },
+    });
+
+    expect(componentResult.isError).toBe(true);
+    expect(currentResult.isError).toBe(true);
+
+    const componentText = readText(componentResult);
+    const currentText = readText(currentResult);
+    expect(componentText).toBe(
+      "Component name is too long. Use 64 characters or fewer.",
+    );
+    expect(currentText).toBe(
+      "Current setup description is too long. Use 1000 characters or fewer.",
+    );
+    expect(componentText).not.toContain(longComponent);
+    expect(currentText).not.toContain(longCurrent);
+  });
+
   it("S9.3 asks for a current setup when replacement input is empty", async () => {
     const client = await connectClient();
     const result = await client.callTool({

@@ -8,7 +8,7 @@ import { CHECK_SITE_PROMPT, SETUP_PROMPT } from "./setup";
 function riskLines(guide: ComponentGuide): string {
   const levelWord = guide.actions.length === 1 ? "Risk level" : "Risk levels";
   return `${levelWord}: ${guide.actions
-    .map((action) => `${action.name} (${action.risk})`)
+    .map((action) => `${action.displayName ?? action.name} (${action.risk})`)
     .join(", ")}`;
 }
 

@@ -151,6 +151,24 @@ function buildNeedsConfirmationError(
   });
 }
 
+function buildUnknownFieldError(
+  actionName: string,
+  fields: readonly string[],
+): ActionError {
+  const listed = fields.slice(0, 5).join(", ");
+  return buildErrorResult("invalid_input", {
+    what: "ConfirmAction takes only confirm and reason.",
+    why: `Unknown fields were sent: ${listed}.`,
+    fix: "Remove the extra fields.",
+    next: `Call ${actionName} again with confirm: true and a short reason.`,
+    problems: fields.slice(0, 5).map((field) => ({
+      field,
+      what: "Unknown field.",
+      fix: "Remove it.",
+    })),
+  });
+}
+
 function buildReasonTooLongError(actionName: string): ActionError {
   return buildErrorResult("invalid_input", {
     what: "The confirmation reason is too long.",
@@ -225,6 +243,19 @@ function prepareConfirmInput(
   actionName: string,
 ): PreparedActionInput {
   const input = isPlainRecord(rawInput) ? rawInput : undefined;
+
+  if (input !== undefined) {
+    const unknownFields = Object.keys(input).filter(
+      (key) => key !== "confirm" && key !== "reason",
+    );
+    if (unknownFields.length > 0) {
+      return {
+        ok: false,
+        error: buildUnknownFieldError(actionName, unknownFields),
+      };
+    }
+  }
+
   const confirm = input?.confirm;
   const rawReason = input?.reason;
   const reason = typeof rawReason === "string" ? rawReason.trim() : "";
@@ -675,7 +706,10 @@ export const ConfirmAction = React.forwardRef<
         {statusProblems.length > 0 ? (
           <ul className="tf-error-list">
             {statusProblems.map((problem, index) => (
-              <li key={`${problem.field}-${String(index)}`}>
+              <li
+                className="tf-error-item"
+                key={`${problem.field}-${String(index)}`}
+              >
                 {problem.what} {problem.fix}
               </li>
             ))}

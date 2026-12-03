@@ -72,10 +72,13 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           aria-errormessage={ids.errorId}
         >
           {placeholder !== undefined ? (
-            <option value="">{placeholder}</option>
+            <option className="tf-option" value="">
+              {placeholder}
+            </option>
           ) : null}
           {options.map((option) => (
             <option
+              className="tf-option"
               key={option.value}
               value={option.value}
               disabled={option.disabled === true}

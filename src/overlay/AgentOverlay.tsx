@@ -49,7 +49,7 @@ const OVERLAY_STYLES = `
   font-size: 0.875rem;
   line-height: 1.5;
 }
-.tf-overlay-toggle {
+.tf-overlay .tf-overlay-toggle {
   min-height: 2.5rem;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--tf-button-bg, #111111);
@@ -60,7 +60,7 @@ const OVERLAY_STYLES = `
   font-weight: 700;
   cursor: pointer;
 }
-.tf-overlay-panel {
+.tf-overlay .tf-overlay-panel {
   position: fixed;
   top: 1rem;
   right: 1rem;
@@ -74,14 +74,14 @@ const OVERLAY_STYLES = `
   color: var(--tf-fg, #111111);
   box-shadow: 0 8px 24px var(--tf-bg-backdrop, rgba(17, 17, 17, 0.55));
 }
-.tf-overlay-header {
+.tf-overlay .tf-overlay-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
   margin-block-end: 0.75rem;
 }
-.tf-overlay-list {
+.tf-overlay .tf-overlay-list {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -89,13 +89,13 @@ const OVERLAY_STYLES = `
   padding: 0;
   list-style: none;
 }
-.tf-overlay-item {
+.tf-overlay .tf-overlay-item {
   padding: 0.75rem;
   border: 1px solid var(--tf-border, #737373);
   border-radius: 0.25rem;
   background: var(--tf-bg, #ffffff);
 }
-.tf-overlay-badge {
+.tf-overlay .tf-overlay-badge {
   display: inline-block;
   padding: 0 0.5rem;
   border: 1px solid var(--tf-border-strong, #111111);
@@ -105,13 +105,13 @@ const OVERLAY_STYLES = `
   font-family: var(--tf-font-mono, ui-monospace, monospace);
   font-size: 0.75rem;
 }
-.tf-overlay-form {
+.tf-overlay .tf-overlay-form {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
   margin-block-start: 0.75rem;
 }
-.tf-overlay-output {
+.tf-overlay .tf-overlay-output {
   margin-block-start: 0.75rem;
   padding: 0.75rem;
   border: 1px solid var(--tf-border, #737373);
@@ -457,9 +457,13 @@ function ActionRunner({ action, idPrefix }: ActionRunnerProps) {
             }}
             disabled={running}
           >
-            {!isRequired ? <option value="">Choose...</option> : null}
+            {!isRequired ? (
+              <option className="tf-overlay-option" value="">
+                Choose...
+              </option>
+            ) : null}
             {property.enum.map((choice) => (
-              <option value={choice} key={choice}>
+              <option className="tf-overlay-option" value={choice} key={choice}>
                 {choice}
               </option>
             ))}
@@ -638,7 +642,7 @@ export function AgentOverlay({
 
   return (
     <div className="tf-overlay">
-      <style>{OVERLAY_STYLES}</style>
+      <style className="tf-overlay-style">{OVERLAY_STYLES}</style>
       <button
         ref={toggleRef}
         className="tf-overlay-toggle"

@@ -86,7 +86,9 @@ describe("S9.4 one guide source for the command and MCP server", () => {
       expect(text).toContain(`## ${guide.name}`);
       expect(text).toContain(`Replaces: ${guide.replaces}`);
       for (const action of guide.actions) {
-        expect(text).toContain(`${action.name} (${action.risk})`);
+        expect(text).toContain(
+          `${action.displayName ?? action.name} (${action.risk})`,
+        );
       }
     }
   });

@@ -1153,6 +1153,8 @@ export const BookingForm = React.forwardRef<HTMLFormElement, BookingFormProps>(
           }
 
           if (active?.caller === "agent") {
+            // SPEC.md 2.6 and D32: a person's submit may replace a stale slot
+            // lookup, but an onBook call that already started must finish first.
             if (active.phase === "book" && active.onBookStarted) {
               await active.done;
             } else {
@@ -1683,7 +1685,7 @@ export const BookingForm = React.forwardRef<HTMLFormElement, BookingFormProps>(
           {unavailableChoices.length > 0 ? (
             <ul className="tf-unavailable-note">
               {unavailableChoices.map((choice) => (
-                <li key={choice.value}>
+                <li className="tf-unavailable-item" key={choice.value}>
                   {choice.label}:{" "}
                   {choice.unavailableReason ?? "Unavailable right now"}
                 </li>
@@ -1740,7 +1742,9 @@ export const BookingForm = React.forwardRef<HTMLFormElement, BookingFormProps>(
                         disabled={!canUse}
                         required
                       />
-                      <label htmlFor={radioId}>{time}</label>
+                      <label className="tf-radio-label" htmlFor={radioId}>
+                        {time}
+                      </label>
                     </div>
                   );
                 })}
@@ -1806,7 +1810,10 @@ export const BookingForm = React.forwardRef<HTMLFormElement, BookingFormProps>(
           {displayProblems.length > 0 ? (
             <ul className="tf-error-list">
               {displayProblems.map((problem, index) => (
-                <li key={`${problem.field}-${String(index)}`}>
+                <li
+                  className="tf-error-item"
+                  key={`${problem.field}-${String(index)}`}
+                >
                   {problem.what} {problem.fix}
                 </li>
               ))}

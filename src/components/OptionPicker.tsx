@@ -693,8 +693,10 @@ export const OptionPicker = React.forwardRef<
                   handleKeyDown(event, option.value);
                 }}
               />
-              <div>
-                <label htmlFor={optionId}>{option.label}</label>
+              <div className="tf-option-body">
+                <label className="tf-option-label" htmlFor={optionId}>
+                  {option.label}
+                </label>
                 {description !== undefined ? (
                   <p className="tf-option-description" id={descriptionId}>
                     {description}
@@ -719,7 +721,10 @@ export const OptionPicker = React.forwardRef<
         {displayProblems.length > 0 ? (
           <ul className="tf-error-list">
             {displayProblems.map((problem, problemIndex) => (
-              <li key={`${problem.field}-${String(problemIndex)}`}>
+              <li
+                className="tf-error-item"
+                key={`${problem.field}-${String(problemIndex)}`}
+              >
                 {problem.what} {problem.fix}
               </li>
             ))}

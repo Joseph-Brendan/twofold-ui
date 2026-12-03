@@ -124,15 +124,15 @@ export function validateInput(
     return {
       ok: false,
       error: buildErrorResult("invalid_input", {
-        what: "Input must be a set of named fields.",
-        why: "The input was not an object of field names and values.",
-        fix: "Pass an object with the expected field names.",
-        next: "Call the action again with a valid input object.",
+        what: "Input must be a set of named values.",
+        why: "The input was not a set of named values.",
+        fix: "Pass named values for the expected fields.",
+        next: "Call the action again with valid named values.",
         problems: [
           {
             field: "input",
-            what: "Expected an object of named fields.",
-            fix: "Pass an object such as {}.",
+            what: "Expected named values for the fields.",
+            fix: "Pass named values such as {}.",
           },
         ],
       }),

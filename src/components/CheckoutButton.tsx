@@ -697,7 +697,10 @@ export const CheckoutButton = React.forwardRef<
         {displayProblems.length > 0 ? (
           <ul className="tf-error-list">
             {displayProblems.map((problem, index) => (
-              <li key={`${problem.field}-${String(index)}`}>
+              <li
+                className="tf-error-item"
+                key={`${problem.field}-${String(index)}`}
+              >
                 {problem.what} {problem.fix}
               </li>
             ))}

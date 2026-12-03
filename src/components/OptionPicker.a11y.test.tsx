@@ -2,6 +2,7 @@ import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { expectEveryElementHasTfClass } from "../../test/helpers/tf-classes";
 import type { HandlerFailure } from "../core/errors";
 import { clearRegistry } from "../core/registry";
 import { type OptionItem, OptionPicker } from "./OptionPicker";
@@ -41,6 +42,7 @@ function createDeferred<T>(): Deferred<T> {
 async function expectNoSeriousOrCriticalProblems(
   container: HTMLElement,
 ): Promise<void> {
+  expectEveryElementHasTfClass(container);
   const results = await axe.run(container, {
     rules: {
       "color-contrast": { enabled: false },
@@ -69,7 +71,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("S7 and S11 axe-core checks for OptionPicker states", () => {
+describe("S7, S8.1 and S11 axe and class checks for OptionPicker states", () => {
   it("S7 idle state has no serious or critical axe problems", async () => {
     const { container } = render(
       <OptionPicker

@@ -614,10 +614,7 @@ export const SignupForm = React.forwardRef<HTMLFormElement, SignupFormProps>(
       () => buildEffectiveValues(fieldList, values),
       [fieldList, values],
     );
-    const consentState = React.useMemo(
-      () => buildConsentState(fieldList, effectiveValues),
-      [effectiveValues, fieldList],
-    );
+    const consentStateRef = React.useRef<Record<string, boolean>>({});
 
     const [submitState, setSubmitState] =
       React.useState<ActionVisualState>("idle");
@@ -869,12 +866,12 @@ export const SignupForm = React.forwardRef<HTMLFormElement, SignupFormProps>(
           rawInput,
           fieldList,
           definitions,
-          consentState,
+          consentStateRef.current,
           phoneCountry,
           actionName,
         );
       },
-      [actionName, consentState, definitions, fieldList, phoneCountry],
+      [actionName, definitions, fieldList, phoneCountry],
     );
 
     useAgentAction({
@@ -896,7 +893,9 @@ export const SignupForm = React.forwardRef<HTMLFormElement, SignupFormProps>(
     const handleFieldChange = (field: SignupField, value: string | boolean) => {
       setValues((current) => {
         const next = { ...current, [field.name]: value };
-        latestValuesRef.current = buildEffectiveValues(fieldList, next);
+        const nextValues = buildEffectiveValues(fieldList, next);
+        latestValuesRef.current = nextValues;
+        consentStateRef.current = buildConsentState(fieldList, nextValues);
         return next;
       });
       completedValuesRef.current = null;
@@ -1129,7 +1128,10 @@ export const SignupForm = React.forwardRef<HTMLFormElement, SignupFormProps>(
           {displayProblems.length > 0 ? (
             <ul className="tf-error-list">
               {displayProblems.map((problem, index) => (
-                <li key={`${problem.field}-${String(index)}`}>
+                <li
+                  className="tf-error-item"
+                  key={`${problem.field}-${String(index)}`}
+                >
                   {problem.what} {problem.fix}
                 </li>
               ))}

@@ -475,7 +475,7 @@ describe("S6.1 BookingForm agent actions", () => {
     });
   });
 
-  it("S2.6 lets a person submit supersede an agent that is still looking up slots", async () => {
+  it("S2.6 and D32 let a person submit supersede an agent that is still looking up slots", async () => {
     const user = userEvent.setup();
     const { modelContext } = installFakeModelContext();
     const agentSlots = createDeferred<readonly BookingSlot[]>();

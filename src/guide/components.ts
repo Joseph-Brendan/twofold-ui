@@ -2,6 +2,7 @@ export type GuideRiskLevel = "read" | "change" | "money" | "irreversible";
 
 export interface GuideAction {
   readonly name: string;
+  readonly displayName?: string;
   readonly risk: GuideRiskLevel;
 }
 
@@ -456,7 +457,13 @@ export const COMPONENT_GUIDES: readonly ComponentGuide[] = [
       "A destructive button protected by a confirmation dialog and an agent confirmation input.",
     replaces: "A destructive cancel, delete or remove button.",
     importLine: 'import { ConfirmAction } from "twofold-ui";',
-    actions: [{ name: "actionName", risk: "irreversible" }],
+    actions: [
+      {
+        name: "actionName",
+        displayName: "developer-chosen action name",
+        risk: "irreversible",
+      },
+    ],
     props: [
       {
         name: "actionName",
