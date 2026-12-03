@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
 import {
+  copyFileSync,
   existsSync,
   mkdtempSync,
   readdirSync,
@@ -9,9 +10,10 @@ import {
   statSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative, sep } from "node:path";
+import { basename, isAbsolute, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
+import { buildCommand, buildPnpmPackCommand } from "./lib/command.mjs";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const packageJsonPath = join(repoRoot, "package.json");
@@ -61,24 +63,6 @@ const forbiddenPackedPath =
 
 let failed = false;
 
-function quoteWindowsArgument(value) {
-  if (/^[A-Za-z0-9_./:=@+-]+$/.test(value)) {
-    return value;
-  }
-  return `"${value}"`;
-}
-
-function launch(commandName, args) {
-  if (process.platform !== "win32" || commandName === "node") {
-    return { file: commandName, args };
-  }
-
-  const line = [`${commandName}.cmd`, ...args.map(quoteWindowsArgument)].join(
-    " ",
-  );
-  return { file: "cmd.exe", args: ["/d", "/s", "/c", line] };
-}
-
 function pass(label, detail) {
   console.log(
     detail === undefined ? `PASS ${label}` : `PASS ${label}: ${detail}`,
@@ -100,10 +84,9 @@ function shortOutput(value) {
   return lines.slice(-8).join(" | ");
 }
 
-function run(commandName, args, label, timeout) {
-  const target = launch(commandName, args);
+function runTarget(target, label, timeout, cwd = repoRoot) {
   const result = spawnSync(target.file, target.args, {
-    cwd: repoRoot,
+    cwd,
     encoding: "utf8",
     timeout,
     maxBuffer: 20 * 1024 * 1024,
@@ -123,6 +106,10 @@ function run(commandName, args, label, timeout) {
   }
 
   return `${result.stdout ?? ""}\n${result.stderr ?? ""}`;
+}
+
+function run(commandName, args, label, timeout, cwd = repoRoot) {
+  return runTarget(buildCommand(commandName, args), label, timeout, cwd);
 }
 
 function checkFields() {
@@ -329,13 +316,14 @@ function checkPackedPackage() {
 
   const temporaryDirectory = mkdtempSync(join(tmpdir(), "twofold-package-"));
   let tarballPath = "";
+  let packedSourcePath = "";
 
   try {
-    const output = run(
-      "pnpm",
-      ["pack", "--pack-destination", temporaryDirectory, "--json"],
+    const output = runTarget(
+      buildPnpmPackCommand(),
       "pnpm pack",
       180000,
+      repoRoot,
     );
     const start = output.indexOf("{");
     const end = output.lastIndexOf("}");
@@ -344,7 +332,14 @@ function checkPackedPackage() {
     }
 
     const report = JSON.parse(output.slice(start, end + 1));
-    tarballPath = String(report.filename);
+    const reportedPath = String(report.filename);
+    packedSourcePath = isAbsolute(reportedPath)
+      ? reportedPath
+      : join(repoRoot, reportedPath);
+    tarballPath = join(temporaryDirectory, basename(packedSourcePath));
+    copyFileSync(packedSourcePath, tarballPath);
+    rmSync(packedSourcePath, { force: true });
+    packedSourcePath = "";
     const packedFiles = report.files.map((file) => String(file.path)).sort();
     const distFiles = walk(distDirectory)
       .map((file) => `dist/${file}`)
@@ -407,6 +402,9 @@ function checkPackedPackage() {
       error instanceof Error ? error.message : String(error),
     );
   } finally {
+    if (packedSourcePath !== "") {
+      rmSync(packedSourcePath, { force: true });
+    }
     rmSync(temporaryDirectory, { recursive: true, force: true });
   }
 }

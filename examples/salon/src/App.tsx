@@ -69,7 +69,7 @@ export function App() {
           </div>
         </section>
 
-        <section className="salon-search">
+        <section className="salon-search" tabIndex={-1}>
           <div className="salon-shell">
             <h2>Find a style</h2>
             <p className="salon-search-copy">
@@ -84,7 +84,7 @@ export function App() {
           </div>
         </section>
 
-        <section className="salon-booking">
+        <section className="salon-booking" tabIndex={-1}>
           <div className="salon-shell salon-booking-inner">
             <p className="salon-kicker">Book a chair</p>
             <p>

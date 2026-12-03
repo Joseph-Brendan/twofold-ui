@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { spawn, spawnSync } from "node:child_process";
 import {
+  copyFile,
   mkdir,
   mkdtemp,
   readdir,
@@ -11,11 +12,12 @@ import {
 } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
+import { basename, isAbsolute, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { LATEST_PROTOCOL_VERSION } from "@modelcontextprotocol/server";
 import { chromium, expect } from "@playwright/test";
+import { buildCommand, buildPnpmPackCommand } from "./lib/command.mjs";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const installScriptNames = [
@@ -40,24 +42,6 @@ let browser;
 let mcpProcess;
 let failure;
 let currentStep = "a";
-
-function quoteWindowsArgument(value) {
-  if (/^[A-Za-z0-9_./:=@+-]+$/.test(value)) {
-    return value;
-  }
-  return `"${value}"`;
-}
-
-function launch(commandName, args) {
-  if (process.platform !== "win32" || commandName === "node") {
-    return { file: commandName, args };
-  }
-
-  const line = [`${commandName}.cmd`, ...args.map(quoteWindowsArgument)].join(
-    " ",
-  );
-  return { file: "cmd.exe", args: ["/d", "/s", "/c", line] };
-}
 
 function pass(label, detail) {
   console.log(
@@ -84,8 +68,7 @@ function tail(value, lineCount = 8) {
   return text.split("\n").slice(-lineCount).join(" | ");
 }
 
-function run(commandName, args, options = {}) {
-  const target = launch(commandName, args);
+function runTarget(target, options = {}) {
   const result = spawnSync(target.file, target.args, {
     cwd: options.cwd ?? repoRoot,
     encoding: "utf8",
@@ -100,12 +83,12 @@ function run(commandName, args, options = {}) {
   });
 
   if (result.error !== undefined) {
-    throw new Error(`${commandName} could not run. ${result.error.message}`);
+    throw new Error(`${target.file} could not run. ${result.error.message}`);
   }
 
   if (result.status !== 0) {
     throw new Error(
-      `${commandName} failed with code ${String(result.status)}. ${tail(
+      `${target.file} failed with code ${String(result.status)}. ${tail(
         `${result.stdout ?? ""}\n${result.stderr ?? ""}`,
       )}`,
     );
@@ -115,6 +98,10 @@ function run(commandName, args, options = {}) {
     stdout: result.stdout ?? "",
     stderr: result.stderr ?? "",
   };
+}
+
+function run(commandName, args, options = {}) {
+  return runTarget(buildCommand(commandName, args), options);
 }
 
 function stopProcess(child) {
@@ -437,7 +424,7 @@ function checkBuildWarnings(output) {
 async function serveAndCheck() {
   const port = await getFreePort();
   const url = `http://127.0.0.1:${String(port)}/`;
-  const previewTarget = launch("pnpm", [
+  const previewTarget = buildCommand("pnpm", [
     "exec",
     "vite",
     "preview",
@@ -586,7 +573,7 @@ async function checkCommandLine() {
 
   let stdout = "";
   let stderr = "";
-  const mcpTarget = launch("npx", ["twofold-ui", "mcp"]);
+  const mcpTarget = buildCommand("npx", ["twofold-ui", "mcp"]);
   mcpProcess = spawn(mcpTarget.file, mcpTarget.args, {
     cwd: appDirectory,
     stdio: ["pipe", "pipe", "pipe"],
@@ -727,19 +714,23 @@ try {
   }
   appDirectory = join(temporaryRoot, "app");
 
-  const packOutput = run(
-    "pnpm",
-    ["pack", "--pack-destination", temporaryRoot, "--json"],
-    { timeout: 180000 },
-  ).stdout;
+  const packOutput = runTarget(buildPnpmPackCommand(), {
+    timeout: 180000,
+  }).stdout;
   const start = packOutput.indexOf("{");
   const end = packOutput.lastIndexOf("}");
   if (start === -1 || end === -1 || end <= start) {
     throw new Error("pnpm pack did not return the packed file name");
   }
   const packReport = JSON.parse(packOutput.slice(start, end + 1));
-  const tarballName = basename(String(packReport.filename));
+  const reportedPath = String(packReport.filename);
+  const packedSourcePath = isAbsolute(reportedPath)
+    ? reportedPath
+    : join(repoRoot, reportedPath);
+  const tarballName = basename(packedSourcePath);
   const tarballPath = join(temporaryRoot, tarballName);
+  await copyFile(packedSourcePath, tarballPath);
+  await rm(packedSourcePath, { force: true });
   await stat(tarballPath);
   pass("a", "built and packed the package");
 

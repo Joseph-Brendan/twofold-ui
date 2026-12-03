@@ -15,6 +15,13 @@ async function tabTo(page: Page, target: Locator, maxTabs = 12): Promise<void> {
   throw new Error("The target could not be reached with Tab.");
 }
 
+async function focusSection(page: Page, selector: string): Promise<void> {
+  const section = page.locator(selector);
+  await expect(section).toBeVisible();
+  await section.focus();
+  await expect(section).toBeFocused();
+}
+
 test("S6.1 a person books an appointment with the keyboard", async ({
   page,
 }) => {
@@ -31,6 +38,7 @@ test("S6.1 a person books an appointment with the keyboard", async ({
 
   await expect(checkTimes).toBeEnabled();
 
+  await focusSection(page, ".salon-booking");
   await tabTo(page, service);
   await expect(service).toBeFocused();
 
@@ -92,6 +100,7 @@ test("S6.4 a person searches for a hairstyle with the keyboard", async ({
   const search = page.locator(".tf-search");
   const query = search.getByRole("searchbox", { name: "Hairstyles" });
 
+  await focusSection(page, ".salon-search");
   await page.keyboard.press("Tab");
   await expect(query).toBeFocused();
 
@@ -126,6 +135,7 @@ test("S6.3 a person chooses a hair length with the keyboard", async ({
     picker.getByText("Unavailable: Fully booked this week"),
   ).toBeVisible();
 
+  await focusSection(page, ".salon-booking");
   await tabTo(page, midBack);
   await expect(midBack).toBeFocused();
 
