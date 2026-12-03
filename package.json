@@ -3,6 +3,14 @@
   "version": "0.0.0",
   "private": true,
   "description": "React components that work for people and offer actions to visiting AI agents via WebMCP.",
+  "keywords": [
+    "react",
+    "webmcp",
+    "ai-agents",
+    "mcp",
+    "components",
+    "accessibility"
+  ],
   "license": "MIT",
   "type": "module",
   "repository": {
@@ -49,8 +57,8 @@
     "test": "vitest run --coverage",
     "test:ui": "playwright test --config playwright.ui.config.ts",
     "test:webmcp": "playwright test --config playwright.webmcp.config.ts",
-    "check:package": "node -e \"console.log('check:package: not added yet')\"",
-    "test:smoke": "node -e \"console.log('test:smoke: not added yet')\"",
+    "check:package": "node scripts/check-package.mjs",
+    "test:smoke": "node scripts/smoke.mjs",
     "example:dev": "pnpm --filter twofold-ui-salon-example dev",
     "example:build": "pnpm --filter twofold-ui-salon-example build",
     "docs:components": "node scripts/generate-docs.mjs",
