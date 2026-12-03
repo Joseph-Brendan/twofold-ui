@@ -1,7 +1,6 @@
 {
   "name": "twofold-ui",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "React components that work for people and offer actions to visiting AI agents via WebMCP.",
   "keywords": [
     "react",
@@ -62,7 +61,9 @@
     "example:dev": "pnpm --filter twofold-ui-salon-example dev",
     "example:build": "pnpm --filter twofold-ui-salon-example build",
     "docs:components": "node scripts/generate-docs.mjs",
-    "docs:check": "node scripts/generate-docs.mjs --check"
+    "docs:check": "node scripts/generate-docs.mjs --check",
+    "release:pack": "node scripts/release-pack.mjs",
+    "release:publish": "node scripts/release-publish.mjs"
   },
   "peerDependencies": {
     "react": ">=18",

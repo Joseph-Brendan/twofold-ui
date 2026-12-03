@@ -119,11 +119,11 @@ function checkFields() {
   if (packageJson.name !== "twofold-ui") {
     problems.push("the name is not twofold-ui");
   }
-  if (packageJson.version !== "0.0.0") {
-    problems.push("the version is not 0.0.0");
+  if (packageJson.version !== "0.1.0") {
+    problems.push("the version is not 0.1.0");
   }
-  if (packageJson.private !== true) {
-    problems.push("private is not true");
+  if (Object.hasOwn(packageJson, "private")) {
+    problems.push("private must be removed");
   }
   if (packageJson.type !== "module") {
     problems.push("type is not module");
@@ -249,7 +249,7 @@ function checkFields() {
     return;
   }
 
-  pass("package fields match SPEC section 10 and the package is still private");
+  pass("package fields match SPEC section 10 and the package is public");
 }
 
 function checkPublint() {

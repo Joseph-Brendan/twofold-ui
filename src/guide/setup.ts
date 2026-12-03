@@ -1,4 +1,4 @@
-export const PACKAGE_VERSION = "0.0.0";
+export const PACKAGE_VERSION = "0.1.0";
 
 export const SETUP_GUIDE = {
   installCommand: "pnpm add twofold-ui",
