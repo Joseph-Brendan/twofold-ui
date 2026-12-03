@@ -176,6 +176,18 @@ function buildBusyError(buttonLabel: string, actionName: string): ActionError {
   });
 }
 
+function buildUnavailableError(
+  buttonLabel: string,
+  actionName: string,
+): ActionError {
+  return buildErrorResult("unavailable", {
+    what: `${buttonLabel} is not available right now.`,
+    why: "The action is disabled or not available on the page.",
+    fix: `Do not call ${actionName} while it is disabled or unavailable.`,
+    next: "Ask the person to make the action available, then try again.",
+  });
+}
+
 function buildAlreadyDoneError(
   buttonLabel: string,
   actionName: string,
@@ -280,9 +292,14 @@ export const ConfirmAction = React.forwardRef<
   const activeConfirmRef = React.useRef<ActiveConfirm | null>(null);
   const personConfirmingRef = React.useRef(false);
   const completedRef = React.useRef(false);
+  const dialogOpenRef = React.useRef(false);
   const onResultRef = React.useRef(onResult);
   const noteId = React.useId();
   const consequenceTooLong = consequence.length > MAX_CONSEQUENCE_LENGTH;
+
+  React.useEffect(() => {
+    dialogOpenRef.current = dialogOpen;
+  }, [dialogOpen]);
 
   React.useEffect(() => {
     onResultRef.current = onResult;
@@ -308,6 +325,7 @@ export const ConfirmAction = React.forwardRef<
 
   const handleResult = React.useCallback(
     (result: ActionResult, caller: "person" | "agent", moveFocus: boolean) => {
+      const dialogWasOpen = dialogOpenRef.current;
       onResultRef.current?.(toConfirmResult(result));
 
       if (caller === "agent") {
@@ -336,6 +354,8 @@ export const ConfirmAction = React.forwardRef<
         setDialogOpen(false);
 
         if (caller === "person" && moveFocus) {
+          requestFocus();
+        } else if (caller === "agent" && dialogWasOpen) {
           requestFocus();
         }
         return;
@@ -368,6 +388,9 @@ export const ConfirmAction = React.forwardRef<
 
       if (!keepDialogOpen) {
         setDialogOpen(false);
+        if (caller === "agent" && dialogWasOpen) {
+          requestFocus();
+        }
       }
 
       if (caller === "person" && moveFocus) {
@@ -449,6 +472,10 @@ export const ConfirmAction = React.forwardRef<
     async (
       values: Readonly<Record<string, string | boolean>>,
     ): Promise<ActionResult> => {
+      if (disabled || !available || consequenceTooLong) {
+        return buildUnavailableError(buttonLabel, actionName);
+      }
+
       if (completedRef.current) {
         return buildAlreadyDoneError(buttonLabel, actionName);
       }
@@ -483,7 +510,15 @@ export const ConfirmAction = React.forwardRef<
 
       return runConfirm("agent", reason);
     },
-    [actionName, buttonLabel, consequence, runConfirm],
+    [
+      actionName,
+      available,
+      buttonLabel,
+      consequence,
+      consequenceTooLong,
+      disabled,
+      runConfirm,
+    ],
   );
 
   const preValidate = React.useCallback(

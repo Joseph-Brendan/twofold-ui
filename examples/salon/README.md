@@ -23,19 +23,19 @@ The build goes to `examples/salon/dist`.
 
 ## Developer overlay
 
-The overlay is enabled in development mode and when the page address contains `?overlay=1`. Use the same pattern in your own app:
+The overlay is enabled in development mode. Use the same pattern in your own app:
 
 ```tsx
 import { AgentOverlay } from "twofold-ui/overlay";
 
-const overlayEnabled =
-  import.meta.env.DEV ||
-  new URLSearchParams(window.location.search).has("overlay");
+const overlayEnabled = import.meta.env.DEV;
 
 <AgentOverlay enabled={overlayEnabled} />;
 ```
 
-The overlay is a separate entry, so it is not included in a site that does not import it. It lists only Twofold actions, shows their status, and runs the developer's real handler when you choose "Try as agent". It never reads browser agent tools and never makes a network request.
+The overlay is a separate entry, so it is not included in a site that does not import it. It lists only Twofold actions, shows their status, and runs the developer's real handler when you choose "Try as agent". It never reads browser agent tools and never makes a network request. It calls your real handlers, so keep it in development only.
+
+This example's browser tests use a test-only flag to turn the overlay on in a production build.
 
 ## How the library is linked
 
@@ -55,7 +55,7 @@ Person tests:
 pnpm test:ui
 ```
 
-This builds the example, serves it at `http://localhost:4173`, and runs the Playwright person tests and axe. It opens the overlay with `?overlay=1` and runs an action from it.
+This builds the example, serves it at `http://localhost:4173`, and runs the Playwright person tests and axe. It opens the overlay with its test-only flag and runs an action from it.
 
 WebMCP tests:
 

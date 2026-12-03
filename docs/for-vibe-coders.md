@@ -83,6 +83,10 @@ Paste the prompt and wait for the coding tool to finish. Tell it to keep your ex
 
 Ask the coding tool to show you the changed files before you accept them.
 
+### Payments need approval
+
+If you replace a pay button, onPay must open the payment provider's own checkout where the person approves, or charge only after your server confirms approval. An agent must send confirm: true before onPay runs. If onPay returns HandlerFailure.message, write one plain sentence for the person.
+
 ### 7. Add the developer overlay
 
 Open your app entry file again. Add the overlay only for development:
@@ -90,20 +94,16 @@ Open your app entry file again. Add the overlay only for development:
 ```tsx
 import { AgentOverlay } from "twofold-ui/overlay";
 
-const overlayEnabled =
-  import.meta.env.DEV ||
-  new URLSearchParams(window.location.search).has("overlay");
+const overlayEnabled = import.meta.env.DEV;
 
 <AgentOverlay enabled={overlayEnabled} />;
 ```
 
-The overlay is a separate package entry. A site that does not import it does not download it.
+The overlay is a separate package entry. A site that does not import it does not download it. The overlay calls your real handlers, so keep it in development only.
 
 ### 8. Start your app
 
 Start your app the same way you did before. Open the address in your browser.
-
-Add `?overlay=1` to the end of the address if the overlay is not already visible in development mode.
 
 ### 9. Check the result
 

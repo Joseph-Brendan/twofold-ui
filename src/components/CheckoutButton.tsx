@@ -10,7 +10,10 @@ import {
   buildSuccessResult,
   type FieldProblem,
 } from "../core/results";
-import { useAgentAction } from "../core/useAgentAction";
+import {
+  type PreparedActionInput,
+  useAgentAction,
+} from "../core/useAgentAction";
 import { Button } from "../ui/Button";
 import { joinClassNames } from "../ui/classes";
 import { StatusMessage, type StatusTone } from "../ui/StatusMessage";
@@ -54,7 +57,15 @@ interface ActivePayment {
 const DEFAULT_ACTION_NAME = "pay";
 const DEFAULT_LOCALE = "en-NG";
 const MAX_ITEM_LABEL_LENGTH = 100;
-const NO_FIELDS: readonly FieldDefinition[] = [];
+const PAY_FIELDS: readonly FieldDefinition[] = [
+  {
+    name: "confirm",
+    kind: "checkbox",
+    label: "Confirm payment",
+    description: "The person approved this payment.",
+    required: true,
+  },
+];
 const SUPPORTED_CURRENCIES: ReadonlySet<string> = new Set(
   Intl.supportedValuesOf("currency"),
 );
@@ -185,17 +196,29 @@ function buildAlreadyDoneError(
   });
 }
 
+function buildNeedsConfirmationError(
+  formattedAmount: string,
+  actionName: string,
+): ActionError {
+  return buildErrorResult("needs_confirmation", {
+    what: `Payment of ${formattedAmount} needs confirmation.`,
+    why: "The person has not approved this payment yet.",
+    fix: "Send confirm set to true only after the person approves.",
+    next: `Ask the person to approve the payment, then call ${actionName} with confirm set to true.`,
+  });
+}
+
 function buildInvalidInputError(actionName: string): ActionError {
   return buildErrorResult("invalid_input", {
-    what: "Pay takes no extra fields.",
-    why: "The payment amount is fixed on the page.",
-    fix: "Pass an empty object {}.",
-    next: `Call ${actionName} again with {}.`,
+    what: "Pay takes only the confirm field.",
+    why: "The payment amount is fixed on the page and cannot be changed.",
+    fix: "Pass confirm set to true and no other fields.",
+    next: `Call ${actionName} again with { confirm: true }.`,
     problems: [
       {
         field: "input",
-        what: "Expected an empty object.",
-        fix: "Pass {}.",
+        what: "Expected only the confirm field.",
+        fix: "Pass { confirm: true }.",
       },
     ],
   });
@@ -476,6 +499,10 @@ export const CheckoutButton = React.forwardRef<
 
   const handleAgentPayment =
     React.useCallback(async (): Promise<ActionResult> => {
+      if (disabled || setup === null || invalidSetupReason !== undefined) {
+        return buildUnavailableError(undefined);
+      }
+
       const completedReference = completedReferenceRef.current;
 
       if (completedReference !== null) {
@@ -497,10 +524,17 @@ export const CheckoutButton = React.forwardRef<
       setStatusProblems([]);
 
       return runPayment("agent");
-    }, [actionName, formattedAmount, runPayment]);
+    }, [
+      actionName,
+      disabled,
+      formattedAmount,
+      invalidSetupReason,
+      runPayment,
+      setup,
+    ]);
 
   const preValidate = React.useCallback(
-    (rawInput: unknown): ActionError | null => {
+    (_rawInput: unknown): ActionError | null => {
       const completedReference = completedReferenceRef.current;
 
       if (completedReference !== null) {
@@ -515,11 +549,30 @@ export const CheckoutButton = React.forwardRef<
         return buildBusyError(formattedAmount);
       }
 
-      if (!isPlainRecord(rawInput) || Object.keys(rawInput).length > 0) {
-        return buildInvalidInputError(actionName);
+      return null;
+    },
+    [actionName, formattedAmount],
+  );
+
+  const prepareInput = React.useCallback(
+    (rawInput: unknown): PreparedActionInput => {
+      if (!isPlainRecord(rawInput)) {
+        return { ok: false, error: buildInvalidInputError(actionName) };
       }
 
-      return null;
+      const keys = Object.keys(rawInput);
+      if (keys.some((key) => key !== "confirm")) {
+        return { ok: false, error: buildInvalidInputError(actionName) };
+      }
+
+      if (rawInput.confirm !== true) {
+        return {
+          ok: false,
+          error: buildNeedsConfirmationError(formattedAmount, actionName),
+        };
+      }
+
+      return { ok: true, values: { confirm: true } };
     },
     [actionName, formattedAmount],
   );
@@ -533,11 +586,12 @@ export const CheckoutButton = React.forwardRef<
     name: actionName,
     description,
     risk: "money",
-    fields: NO_FIELDS,
+    fields: PAY_FIELDS,
     available: setup !== null,
     disabled,
     handlerName: "onPay",
     preValidate,
+    prepareInput,
     busyError: () => buildBusyError(formattedAmount),
     handler: async () => handleAgentPayment(),
     onResult: (result) => handleResult(result, "agent", false),

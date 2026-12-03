@@ -10,12 +10,26 @@ import type { RiskLevel } from "../core/risk";
 
 export interface AgentOverlayProps {
   readonly enabled: boolean;
+  readonly allowInProduction?: boolean;
 }
 
 type FieldValue = string | boolean | Readonly<Record<string, string>>;
 type FieldValues = Readonly<Record<string, FieldValue>>;
 
 const EMPTY_ACTIONS: readonly RegistryActionEntry[] = [];
+const RUNNABLE_STATUSES = new Set<RegistryActionEntry["status"]>([
+  "registered",
+  "not supported",
+  "name already used",
+]);
+
+function isProductionBuild(): boolean {
+  return (
+    typeof process !== "undefined" &&
+    process.env !== undefined &&
+    process.env.NODE_ENV === "production"
+  );
+}
 
 const RISK_EXPLANATIONS: Readonly<Record<RiskLevel, string>> = {
   read: "Looks something up and changes nothing.",
@@ -281,6 +295,8 @@ interface ActionRunnerProps {
 }
 
 function ActionRunner({ action, idPrefix }: ActionRunnerProps) {
+  const canRun = RUNNABLE_STATUSES.has(action.status);
+  const cannotRunReason = canRun ? null : statusExplanation(action.status);
   const [values, setValues] = React.useState<Record<string, FieldValue>>(() =>
     initialValues(action.inputSchema),
   );
@@ -319,7 +335,7 @@ function ActionRunner({ action, idPrefix }: ActionRunnerProps) {
   };
 
   const runAction = async () => {
-    if (running) {
+    if (running || !canRun) {
       return;
     }
 
@@ -343,7 +359,7 @@ function ActionRunner({ action, idPrefix }: ActionRunnerProps) {
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (running) {
+    if (running || !canRun) {
       return;
     }
 
@@ -492,6 +508,12 @@ function ActionRunner({ action, idPrefix }: ActionRunnerProps) {
         )
       )}
 
+      {!canRun ? (
+        <p className="tf-help">
+          This action cannot be run from the overlay. {cannotRunReason}
+        </p>
+      ) : null}
+
       {pending ? (
         <div className="tf-overlay-form">
           <p className="tf-help">This calls your real handler on the page.</p>
@@ -510,7 +532,7 @@ function ActionRunner({ action, idPrefix }: ActionRunnerProps) {
               onClick={() => {
                 void runAction();
               }}
-              disabled={running}
+              disabled={running || !canRun}
             >
               {confirmText}
             </button>
@@ -522,7 +544,7 @@ function ActionRunner({ action, idPrefix }: ActionRunnerProps) {
             ref={tryRef}
             className="tf-button"
             type="submit"
-            disabled={running}
+            disabled={running || !canRun}
           >
             {running ? "Running..." : "Try as agent"}
           </button>
@@ -546,7 +568,10 @@ function ActionRunner({ action, idPrefix }: ActionRunnerProps) {
   );
 }
 
-export function AgentOverlay({ enabled }: AgentOverlayProps) {
+export function AgentOverlay({
+  enabled,
+  allowInProduction = false,
+}: AgentOverlayProps) {
   const actions = React.useSyncExternalStore(
     subscribeRegistry,
     getRegistryActions,
@@ -595,7 +620,7 @@ export function AgentOverlay({ enabled }: AgentOverlayProps) {
     };
   }, [open]);
 
-  if (!enabled || !mounted) {
+  if (!enabled || !mounted || (isProductionBuild() && !allowInProduction)) {
     return null;
   }
 

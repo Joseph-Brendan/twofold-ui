@@ -324,6 +324,30 @@ describe("S6.4 SearchBox human view", () => {
         url: "https://example.com/\u0001",
       },
       {
+        id: "unsafe-tab",
+        title: "Unsafe Tab",
+        summary: "A link with a tab.",
+        url: "https://example.com/\tpath",
+      },
+      {
+        id: "unsafe-backslash",
+        title: "Unsafe Backslash",
+        summary: "A protocol relative backslash link.",
+        url: "\\\\evil.example/path",
+      },
+      {
+        id: "unsafe-backslash-js",
+        title: "Unsafe Backslash JS",
+        summary: "A backslash javascript link.",
+        url: "\\\\javascript:alert(1)",
+      },
+      {
+        id: "unsafe-encoded-backslash",
+        title: "Unsafe Encoded Backslash",
+        summary: "An encoded backslash link.",
+        url: "/%5Cevil.example",
+      },
+      {
         id: "unsafe-colon-before",
         title: "Unsafe Colon Before",
         summary: "A link with a colon before the separator.",
@@ -374,6 +398,10 @@ describe("S6.4 SearchBox human view", () => {
       "Unsafe Double",
       "Unsafe Space",
       "Unsafe Control",
+      "Unsafe Tab",
+      "Unsafe Backslash",
+      "Unsafe Backslash JS",
+      "Unsafe Encoded Backslash",
       "Unsafe Colon Before",
       "Empty URL",
     ]) {

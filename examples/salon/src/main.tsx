@@ -10,13 +10,18 @@ if (rootElement === null) {
   throw new Error("The page is missing its root element.");
 }
 
-const overlayEnabled =
-  import.meta.env.DEV ||
-  new URLSearchParams(window.location.search).has("overlay");
+// The query flag exists only for the example's browser tests.
+const overlayForTests = new URLSearchParams(window.location.search).has(
+  "overlay",
+);
+const overlayEnabled = import.meta.env.DEV || overlayForTests;
 
 createRoot(rootElement).render(
   <>
     <App />
-    <AgentOverlay enabled={overlayEnabled} />
+    <AgentOverlay
+      enabled={overlayEnabled}
+      allowInProduction={overlayForTests}
+    />
   </>,
 );

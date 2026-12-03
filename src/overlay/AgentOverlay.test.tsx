@@ -88,7 +88,7 @@ const expectedActions = [
     description: "Pays ₦25,000.00 (NGN). Moves real money.",
     risk: "money",
     annotations: "Read only: no. Consequential: yes. Untrusted content: no.",
-    inputs: ["This action takes no inputs."],
+    inputs: ["The person approved this payment."],
   },
   {
     name: "search",
@@ -210,6 +210,31 @@ describe("S9.2 AgentOverlay", () => {
     expect(
       screen.queryByRole("region", { name: "Developer overlay" }),
     ).toBeNull();
+  });
+
+  it("S9.2 renders nothing in production unless allowInProduction is true", async () => {
+    const previous = process.env.NODE_ENV;
+    process.env.NODE_ENV = "production";
+
+    try {
+      const { rerender } = render(<AgentOverlay enabled />);
+
+      expect(
+        screen.queryByRole("button", { name: "Developer tools" }),
+      ).toBeNull();
+
+      rerender(<AgentOverlay enabled allowInProduction />);
+
+      expect(
+        await screen.findByRole("button", { name: "Developer tools" }),
+      ).toBeDefined();
+    } finally {
+      if (previous === undefined) {
+        Reflect.deleteProperty(process.env, "NODE_ENV");
+      } else {
+        process.env.NODE_ENV = previous;
+      }
+    }
   });
 
   it("S2.5 renders nothing on the server", () => {
@@ -529,6 +554,9 @@ describe("S9.2 AgentOverlay", () => {
       within(payItem).getByRole("button", { name: "Try as agent" }),
     );
 
+    await user.click(
+      within(payItem).getByRole("checkbox", { name: /approved/i }),
+    );
     await user.click(
       within(payItem).getByRole("button", { name: "Try as agent" }),
     );

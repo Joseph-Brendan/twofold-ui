@@ -59,14 +59,14 @@ Add the overlay to your app entry:
 ```tsx
 import { AgentOverlay } from "twofold-ui/overlay";
 
-const overlayEnabled =
-  import.meta.env.DEV ||
-  new URLSearchParams(window.location.search).has("overlay");
+const overlayEnabled = import.meta.env.DEV;
 
 <AgentOverlay enabled={overlayEnabled} />;
 ```
 
-Start your app the same way you did before. Add `?overlay=1` to the address and click "Developer tools". The panel lists every Twofold action. Use "Try as agent" to run the action with test values.
+Start your app the same way you did before. Click "Developer tools". The panel lists every Twofold action. Use "Try as agent" to run the action with test values.
+
+The overlay calls your real handlers. Keep it in development only.
 
 ## Components
 
@@ -101,6 +101,8 @@ import { CheckoutButton } from "twofold-ui";
   onPay={onPay}
 />;
 ```
+
+`onPay` must open the payment provider's own checkout where the person approves, or charge only after your server confirms approval. An agent must send `confirm: true` before `onPay` runs. If it returns `HandlerFailure.message`, write one plain sentence for the person.
 
 ### OptionPicker
 
@@ -183,14 +185,14 @@ The overlay is a separate entry. A site that does not import it does not include
 ```tsx
 import { AgentOverlay } from "twofold-ui/overlay";
 
-const overlayEnabled =
-  import.meta.env.DEV ||
-  new URLSearchParams(window.location.search).has("overlay");
+const overlayEnabled = import.meta.env.DEV;
 
 <AgentOverlay enabled={overlayEnabled} />;
 ```
 
 The overlay reads only Twofold's internal action list. It works without WebMCP. It shows each action's name, description, inputs, risk level, annotations and status. "Try as agent" runs the real handler. Money and irreversible actions need a second click before they run.
+
+The overlay calls your real handlers. Keep it in development only.
 
 ## Coding agents and MCP
 

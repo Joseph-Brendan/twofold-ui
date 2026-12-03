@@ -47,7 +47,7 @@ afterEach(() => {
 });
 
 describe("S6.2 CheckoutButton agent action", () => {
-  it("S2.2, S4 and S6.2 registers pay with money annotations, the amount in its description and an empty schema", async () => {
+  it("S2.2, S4 and S6.2 registers pay with money annotations, the amount in its description and a required confirmation field", async () => {
     const { modelContext } = installFakeModelContext();
 
     render(
@@ -71,9 +71,43 @@ describe("S6.2 CheckoutButton agent action", () => {
       },
       inputSchema: {
         type: "object",
-        properties: {},
+        properties: {
+          confirm: {
+            type: "boolean",
+            description: "The person approved this payment.",
+          },
+        },
+        required: ["confirm"],
       },
     });
+  });
+
+  it("S6.2 requires confirm true and never calls onPay without it", async () => {
+    const { modelContext } = installFakeModelContext();
+    const onPay = vi.fn(() => ({ reference: "PAY-8821" }));
+
+    render(<CheckoutButton amount={2500000} currency="NGN" onPay={onPay} />);
+
+    const tool = await getPayTool(modelContext);
+    const missingInputs: readonly Record<string, unknown>[] = [
+      {},
+      { confirm: false },
+      { confirm: "true" },
+    ];
+
+    for (const input of missingInputs) {
+      const parsed = parseToolEnvelope(
+        await modelContext.executeTool(tool, input),
+      );
+      expect(parsed.isError).toBe(true);
+      expect(parsed.result).toMatchObject({
+        ok: false,
+        code: "needs_confirmation",
+        what: "Payment of ₦25,000.00 needs confirmation.",
+      });
+    }
+
+    expect(onPay).not.toHaveBeenCalled();
   });
 
   it("S6.2 runs onPay once, returns the reference and reports already_done after success", async () => {
@@ -91,7 +125,9 @@ describe("S6.2 CheckoutButton agent action", () => {
     );
 
     const tool = await getPayTool(modelContext);
-    const parsed = parseToolEnvelope(await modelContext.executeTool(tool, {}));
+    const parsed = parseToolEnvelope(
+      await modelContext.executeTool(tool, { confirm: true }),
+    );
 
     expect(parsed.isError).toBe(false);
     expect(parsed.result).toMatchObject({
@@ -108,7 +144,9 @@ describe("S6.2 CheckoutButton agent action", () => {
     expect(onResult).toHaveBeenCalledWith(parsed.result);
     expect(await modelContext.getTools()).toHaveLength(1);
 
-    const repeat = parseToolEnvelope(await modelContext.executeTool(tool, {}));
+    const repeat = parseToolEnvelope(
+      await modelContext.executeTool(tool, { confirm: true }),
+    );
 
     expect(repeat.isError).toBe(true);
     expect(repeat.result).toMatchObject({
@@ -127,8 +165,10 @@ describe("S6.2 CheckoutButton agent action", () => {
     render(<CheckoutButton amount={2500000} currency="NGN" onPay={onPay} />);
 
     const tool = await getPayTool(modelContext);
-    const firstPayment = modelContext.executeTool(tool, {});
-    const second = parseToolEnvelope(await modelContext.executeTool(tool, {}));
+    const firstPayment = modelContext.executeTool(tool, { confirm: true });
+    const second = parseToolEnvelope(
+      await modelContext.executeTool(tool, { confirm: true }),
+    );
 
     expect(second.isError).toBe(true);
     expect(second.result).toMatchObject({
@@ -158,7 +198,9 @@ describe("S6.2 CheckoutButton agent action", () => {
     render(<CheckoutButton amount={2500000} currency="NGN" onPay={onPay} />);
 
     const tool = await getPayTool(modelContext);
-    const parsed = parseToolEnvelope(await modelContext.executeTool(tool, {}));
+    const parsed = parseToolEnvelope(
+      await modelContext.executeTool(tool, { confirm: true }),
+    );
 
     expect(parsed.isError).toBe(true);
     expect(parsed.result).toMatchObject({
@@ -177,14 +219,14 @@ describe("S6.2 CheckoutButton agent action", () => {
 
     const tool = await getPayTool(modelContext);
     const parsed = parseToolEnvelope(
-      await modelContext.executeTool(tool, { amount: 1 }),
+      await modelContext.executeTool(tool, { confirm: true, amount: 1 }),
     );
 
     expect(parsed.isError).toBe(true);
     expect(parsed.result).toMatchObject({
       ok: false,
       code: "invalid_input",
-      what: "Pay takes no extra fields.",
+      what: "Pay takes only the confirm field.",
       problems: [{ field: "input" }],
     });
     expect(onPay).not.toHaveBeenCalled();
@@ -220,7 +262,7 @@ describe("S6.2 CheckoutButton agent action", () => {
     const tool = await getPayTool(modelContext);
 
     const unavailable = parseToolEnvelope(
-      await modelContext.executeTool(tool, {}),
+      await modelContext.executeTool(tool, { confirm: true }),
     );
     expect(unavailable.result).toMatchObject({
       ok: false,
@@ -231,7 +273,7 @@ describe("S6.2 CheckoutButton agent action", () => {
 
     mode = "not_found";
     const notFound = parseToolEnvelope(
-      await modelContext.executeTool(tool, {}),
+      await modelContext.executeTool(tool, { confirm: true }),
     );
     expect(notFound.result).toMatchObject({
       ok: false,
@@ -242,7 +284,7 @@ describe("S6.2 CheckoutButton agent action", () => {
 
     mode = "slot_taken";
     const slotTaken = parseToolEnvelope(
-      await modelContext.executeTool(tool, {}),
+      await modelContext.executeTool(tool, { confirm: true }),
     );
     expect(slotTaken.result).toMatchObject({
       ok: false,
@@ -252,7 +294,9 @@ describe("S6.2 CheckoutButton agent action", () => {
     });
 
     mode = "handler_failed";
-    const failed = parseToolEnvelope(await modelContext.executeTool(tool, {}));
+    const failed = parseToolEnvelope(
+      await modelContext.executeTool(tool, { confirm: true }),
+    );
     expect(failed.result).toMatchObject({
       ok: false,
       code: "handler_failed",
@@ -364,7 +408,7 @@ describe("S6.2 CheckoutButton agent action", () => {
     render(<CheckoutButton amount={2500000} currency="NGN" onPay={onPay} />);
 
     const tool = await getPayTool(modelContext);
-    const agentPayment = modelContext.executeTool(tool, {});
+    const agentPayment = modelContext.executeTool(tool, { confirm: true });
 
     await waitFor(() => {
       expect(onPay).toHaveBeenCalledTimes(1);
@@ -408,7 +452,9 @@ describe("S6.2 CheckoutButton agent action", () => {
 
     await user.click(screen.getByRole("button", { name: "Pay ₦25,000.00" }));
 
-    const busy = parseToolEnvelope(await modelContext.executeTool(tool, {}));
+    const busy = parseToolEnvelope(
+      await modelContext.executeTool(tool, { confirm: true }),
+    );
     expect(busy.isError).toBe(true);
     expect(busy.result).toMatchObject({
       ok: false,

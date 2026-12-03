@@ -204,6 +204,17 @@ export function useAgentAction(input: AgentActionInput): UseAgentActionState {
       const current = latestInputRef.current;
       const lock = current.busyRef ?? internalBusyRef;
 
+      if (
+        current.disabled ||
+        !current.available ||
+        current.invalidSetupReason !== undefined ||
+        !isValidActionName(current.name)
+      ) {
+        const unavailable = buildErrorResult("unavailable");
+        current.onResult?.(unavailable);
+        return unavailable;
+      }
+
       if (lock.current) {
         const busyErr = current.busyError?.() ?? buildErrorResult("busy");
         current.onResult?.(busyErr);

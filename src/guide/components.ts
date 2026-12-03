@@ -194,9 +194,9 @@ export const COMPONENT_GUIDES: readonly ComponentGuide[] = [
   onPay={onPay}
 />`,
     connect:
-      "Keep your existing payment call as onPay. Return the reference your payment system already gives you. Keep the amount in the smallest unit and pass the matching currency code. Use a new React key after a successful payment when you want a fresh payment.",
+      "Keep your existing payment call as onPay. It must open the payment provider's own checkout where the person approves, or charge only after your server confirms approval. An agent must send confirm: true before onPay runs. Return the reference your payment system already gives you. If you return HandlerFailure.message, write one plain sentence for the person. Keep the amount in the smallest unit and pass the matching currency code. Use a new React key after a successful payment when you want a fresh payment.",
     prompt:
-      "Use Twofold UI. Replace my payment button with the Twofold CheckoutButton. Keep my existing payment call and connect it to onPay, using my current amount and currency.",
+      "Use Twofold UI. Replace my payment button with the Twofold CheckoutButton. Keep my existing payment call and connect it to onPay, using my current amount and currency. Make sure onPay opens the payment provider's own checkout where the person approves, or charges only after my server confirms approval. If it returns HandlerFailure.message, write one plain sentence for the person.",
   },
   {
     name: "OptionPicker",

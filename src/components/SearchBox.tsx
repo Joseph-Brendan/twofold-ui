@@ -158,39 +158,28 @@ function isSafeResultUrl(url: string): boolean {
     return false;
   }
 
-  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
-    return true;
+  if (trimmed.includes("\\") || /%5c/i.test(trimmed)) {
+    return false;
   }
 
   if (trimmed.startsWith("//")) {
     return false;
   }
 
-  if (trimmed.startsWith("/")) {
-    return true;
-  }
+  const explicitHttp =
+    trimmed.startsWith("http://") || trimmed.startsWith("https://");
 
-  if (
-    trimmed.startsWith("./") ||
-    trimmed.startsWith("../") ||
-    trimmed.startsWith("?") ||
-    trimmed.startsWith("#")
-  ) {
-    return true;
-  }
+  try {
+    const parsed = new URL(trimmed, "https://twofold.invalid");
 
-  const colonIndex = trimmed.indexOf(":");
-  const separatorIndex = trimmed.search(/[/?#]/);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return false;
+    }
 
-  if (colonIndex < 0) {
-    return true;
-  }
-
-  if (separatorIndex < 0) {
+    return explicitHttp || parsed.origin === "https://twofold.invalid";
+  } catch {
     return false;
   }
-
-  return colonIndex > separatorIndex;
 }
 
 function buildSearchSchema(filters: readonly SearchFilter[]): JsonObjectSchema {

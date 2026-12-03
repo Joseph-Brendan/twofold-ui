@@ -506,9 +506,9 @@ describe("S6.6 ConfirmAction agent action", () => {
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
-    expect(screen.getByRole("status").textContent).toContain(
-      "Cancel my booking completed.",
-    );
+    const status = screen.getByRole("status");
+    expect(status.textContent).toContain("Cancel my booking completed.");
+    expect(document.activeElement).toBe(status);
     expect(onConfirm).toHaveBeenCalledTimes(1);
     expect(
       screen

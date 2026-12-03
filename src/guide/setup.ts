@@ -5,9 +5,7 @@ export const SETUP_GUIDE = {
   themeImport: 'import "twofold-ui/theme.css";',
   overlaySetup: `import { AgentOverlay } from "twofold-ui/overlay";
 
-const overlayEnabled =
-  import.meta.env.DEV ||
-  new URLSearchParams(window.location.search).has("overlay");
+const overlayEnabled = import.meta.env.DEV;
 
 <AgentOverlay enabled={overlayEnabled} />`,
   webMcpCheck: `Open the site on http://localhost or https, because WebMCP needs a secure page. In the browser console, run:
@@ -48,6 +46,8 @@ export function renderSetupGuide(): string {
     "```tsx",
     SETUP_GUIDE.overlaySetup,
     "```",
+    "",
+    "The overlay calls your real handlers. Keep it in development only.",
     "",
     "## Check WebMCP in the browser",
     "",

@@ -248,7 +248,13 @@ test("S6.1, S6.2, S6.3, S6.4, S6.5 and S6.6 WebMCP lists all example actions and
   });
   expect(payTool?.inputSchema).toMatchObject({
     type: "object",
-    properties: {},
+    properties: {
+      confirm: {
+        type: "boolean",
+        description: "The person approved this payment.",
+      },
+    },
+    required: ["confirm"],
   });
   expect(checkTool?.inputSchema).toMatchObject({
     type: "object",
@@ -479,7 +485,16 @@ test("S6.1, S6.2, S6.3, S6.4, S6.5 and S6.6 WebMCP lists all example actions and
     what: "Cancel my booking has already been completed.",
   });
 
-  const payment = await callTool(page, "pay", {});
+  const unconfirmedPayment = await callTool(page, "pay", {});
+
+  expect(unconfirmedPayment.isError).toBe(true);
+  expect(unconfirmedPayment.result).toMatchObject({
+    ok: false,
+    code: "needs_confirmation",
+    what: "Payment of ₦5,000.00 needs confirmation.",
+  });
+
+  const payment = await callTool(page, "pay", { confirm: true });
 
   expect(payment.isError).toBe(false);
   expect(payment.result).toMatchObject({
@@ -493,7 +508,7 @@ test("S6.1, S6.2, S6.3, S6.4, S6.5 and S6.6 WebMCP lists all example actions and
     },
   });
 
-  const repeatedPayment = await callTool(page, "pay", {});
+  const repeatedPayment = await callTool(page, "pay", { confirm: true });
 
   expect(repeatedPayment.isError).toBe(true);
   expect(repeatedPayment.result).toMatchObject({
